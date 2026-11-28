@@ -278,7 +278,7 @@ iPhone, once Mail on that device has downloaded it. So:
 In a Markdown destination, such as a Trello card's description:
 
 ```
-Email: https://mail.google.com/mail/?authuser=<address>#all/thread-f:1700000000000000001
+Gmail: https://mail.google.com/mail/?authuser=<address>#all/thread-f:1700000000000000001
 Apple Mail: [Open in Mail](message:%3CAbC%2B12%3Dxy@example.com%3E)
 ```
 
@@ -297,7 +297,9 @@ Both are built from the email itself:
   Gmail connector takes. Fetch it, pick the email, and read its header. A
   Gmail link with no `thread-f:` or `msg-f:` number, such as
   `#inbox/FMfcg...` copied from the address bar, can't be decoded; find the
-  email through the connector by sender and subject, or ask for the headers.
+  email through the connector by sender and subject, or, when it can be the
+  one question you ask (Step 5), ask for the headers; otherwise note the gap
+  in your reply.
 - **Mail link:** `message:%3C` + the Message-ID without its angle brackets +
   `%3E`. Percent-encode any `+` (`%2B`), `=` (`%3D`), and other characters
   outside letters, digits, `@`, `.`, `_`, and `-`.
@@ -310,8 +312,8 @@ A tracker that accepts only web addresses as attachments (Trello does) can't
 hold a `message:` link there, so put both links in the description, Gmail
 first; the Gmail link can also be an attachment. Outside Markdown, write the
 raw URLs, each labeled. When the headers can't be read, include whatever link
-you have, and say which link is missing and that it needs the email's
-Message-ID. That note is for a task being written now; a missing Mail link on
+you have, and say in your reply, not in the task, which link is missing and
+that it needs the email's Message-ID. That note is for a task being written now; a missing Mail link on
 an existing item isn't a gap to flag.
 
 ## Step 5: Present it
