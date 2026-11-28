@@ -260,6 +260,63 @@ the thing that explains it. Follow the user's own rules about which way
 links may point; some trackers are private, and links go from them, not to
 them.
 
+### Email links
+
+A task from an email links to it, with a link that opens on a phone as well
+as a computer. Gmail web links (`https://mail.google.com/mail/...`) open the
+email only in a desktop browser; on an iPhone they open the inbox, not the
+email, and Gmail has no documented link that opens one email in its app.
+Apple Mail links (`message:`) open the email in Mail on both a Mac and an
+iPhone, once Mail on that device has downloaded it. So:
+
+- **Email in a Gmail account** (a `@gmail.com` address, or a Google
+  Workspace account the user reads in Gmail): include both links, the Gmail
+  one first.
+- **Email in any other account** (iCloud, Outlook, and so on): include the
+  Mail link only.
+
+In a Markdown destination, such as a Trello card's description:
+
+```
+Gmail: https://mail.google.com/mail/?authuser=<address>#all/thread-f:1700000000000000001
+Apple Mail: [Open in Mail](message:%3CAbC%2B12%3Dxy@example.com%3E)
+```
+
+Both are built from the email itself:
+
+- **Pick the one email.** A Gmail thread link is fine as it is; it opens the
+  conversation. The Mail link opens a single email, so use the email the task
+  is about, or the most recent one from the other person when the task
+  doesn't say.
+- **Read its `Message-ID` header.** It comes from the email's raw headers:
+  a Gmail connector's raw message format where it offers one, Gmail's "Show
+  original", or Mail's headers view. Never guess or reconstruct it. With only
+  a Gmail link, convert its `thread-f:` (or `msg-f:`) number from decimal to
+  hex with a tool (`printf '%x\n' 1700000000000000001` prints
+  `17979cfe362a0001`), not in your head; that is the thread (or message) ID a
+  Gmail connector takes. Fetch it, pick the email, and read its header. A
+  Gmail link with no `thread-f:` or `msg-f:` number, such as
+  `#inbox/FMfcg...` copied from the address bar, can't be decoded; find the
+  email through the connector by sender and subject, or, when it can be the
+  one question you ask (Step 5), ask for the headers; otherwise note the gap
+  in your reply.
+- **Mail link:** `message:%3C` + the Message-ID without its angle brackets +
+  `%3E`. Percent-encode any `+` (`%2B`), `=` (`%3D`), and other characters
+  outside letters, digits, `@`, `.`, `_`, and `-`.
+- **Gmail link from a Message-ID:** when you have the Message-ID but no Gmail
+  link, `https://mail.google.com/mail/?authuser=<address>#search/rfc822msgid:<Message-ID>`
+  finds the email in Gmail. Use the Message-ID without angle brackets,
+  percent-encoded exactly as for the Mail link.
+
+A tracker that accepts only web addresses as attachments (Trello does) can't
+hold a `message:` link there, so put both links in the description, Gmail
+first; the Gmail link can also be an attachment. Outside Markdown, write the
+raw URLs, each labeled. When the headers can't be read, include whatever link
+you have, and say in your reply, not in the task, which link is missing and
+that it needs the email's Message-ID. That note is only for a task you are
+writing now. When reviewing or triaging items that already exist, a missing
+Mail link is not a gap to flag.
+
 ## Step 5: Present it
 
 The content from Steps 1 to 4 is the skill; the format is only its
@@ -289,7 +346,8 @@ Notes:     Done when the confirmation email arrives. Fee is $86, card on file.
            Portal: https://dmv.example.gov/renew  (from the DMV notice, Oct 30)
 Contexts:  @computer
 Due:       Nov 14 (the expiry on the notice)
-Links:     https://mail.example.com/thread/18c2f (the DMV notice email)
+Links:     message:%3C18c2f.notice@example.com%3E (the DMV notice email, in Mail;
+           an iCloud account, so no Gmail link)
 ```
 
 The same task as an email to oneself:
@@ -301,7 +359,7 @@ Due Nov 14, the expiry on the DMV notice (Oct 30). Do it at a computer:
 https://dmv.example.gov/renew. The fee is $86, card on file. Done when the
 confirmation email arrives.
 
-Notice: https://mail.example.com/thread/18c2f
+Notice: message:%3C18c2f.notice@example.com%3E
 ```
 
 A compact list, such as a meeting's action items, gives each task one line:
