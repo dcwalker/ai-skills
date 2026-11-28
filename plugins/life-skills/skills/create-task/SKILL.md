@@ -289,24 +289,30 @@ Both are built from the email itself:
   is about, or the most recent one from the other person when the task
   doesn't say.
 - **Read its `Message-ID` header.** It comes from the email's raw headers:
-  a Gmail connector's raw message format, Gmail's "Show original", or Mail's
-  headers view. Never guess or reconstruct it. With only a Gmail link,
-  convert its `thread-f:` (or `msg-f:`) number from decimal to hex, which is
-  the thread (or message) ID a Gmail connector takes, fetch that, pick the
-  email, and read its header.
+  a Gmail connector's raw message format where it offers one, Gmail's "Show
+  original", or Mail's headers view. Never guess or reconstruct it. With only
+  a Gmail link, convert its `thread-f:` (or `msg-f:`) number from decimal to
+  hex with a tool (`printf '%x\n' 1700000000000000001` prints
+  `17979cfe362a0001`), not in your head; that is the thread (or message) ID a
+  Gmail connector takes. Fetch it, pick the email, and read its header. A
+  Gmail link with no `thread-f:` or `msg-f:` number, such as
+  `#inbox/FMfcg...` copied from the address bar, can't be decoded; find the
+  email through the connector by sender and subject, or ask for the headers.
 - **Mail link:** `message:%3C` + the Message-ID without its angle brackets +
   `%3E`. Percent-encode any `+` (`%2B`), `=` (`%3D`), and other characters
   outside letters, digits, `@`, `.`, `_`, and `-`.
 - **Gmail link from a Message-ID:** when you have the Message-ID but no Gmail
   link, `https://mail.google.com/mail/?authuser=<address>#search/rfc822msgid:<Message-ID>`
-  finds the email in Gmail. Use the Message-ID without angle brackets, with
-  `+`, `=`, and other reserved characters percent-encoded as above; an
-  unencoded `+` reads as a space in Gmail's search.
+  finds the email in Gmail. Use the Message-ID without angle brackets,
+  percent-encoded exactly as for the Mail link.
 
 A tracker that accepts only web addresses as attachments (Trello does) can't
 hold a `message:` link there, so put both links in the description, Gmail
-first; the Gmail link can also be an attachment. When the headers can't be
-read, include the link you have and say the other one is missing.
+first; the Gmail link can also be an attachment. Outside Markdown, write the
+raw URLs, each labeled. When the headers can't be read, include whatever link
+you have, and say which link is missing and that it needs the email's
+Message-ID. That note is for a task being written now; a missing Mail link on
+an existing item isn't a gap to flag.
 
 ## Step 5: Present it
 
@@ -337,7 +343,7 @@ Notes:     Done when the confirmation email arrives. Fee is $86, card on file.
            Portal: https://dmv.example.gov/renew  (from the DMV notice, Oct 30)
 Contexts:  @computer
 Due:       Nov 14 (the expiry on the notice)
-Links:     https://mail.example.com/thread/18c2f (the DMV notice email)
+Links:     message:%3C18c2f.notice@example.com%3E (the DMV notice email, in Mail)
 ```
 
 The same task as an email to oneself:
@@ -349,7 +355,7 @@ Due Nov 14, the expiry on the DMV notice (Oct 30). Do it at a computer:
 https://dmv.example.gov/renew. The fee is $86, card on file. Done when the
 confirmation email arrives.
 
-Notice: https://mail.example.com/thread/18c2f
+Notice: message:%3C18c2f.notice@example.com%3E
 ```
 
 A compact list, such as a meeting's action items, gives each task one line:
