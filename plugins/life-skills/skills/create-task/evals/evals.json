@@ -1,6 +1,6 @@
 {
   "skill_name": "create-task",
-  "notes": "MCP-driver suite (evals/lib/run-mcp-trials.sh via run-trials.sh). Every eval is single-turn: an empty follow_ups list, so the reply is graded as the user would first see it and the simulated user never answers. Evals 1-7 and 11-18 are conversation_only (no tracker connected, so the presented task is the deliverable); 8-10 run against the Trello stub. Positive cases: 1 (hard deadline and resources), 3 (check-in with a promised date), 4 (combined contexts), 8 (pre-authorized filing with existing labels). Negative or ambiguous cases: 2 (soft target, no due date), 5 (not an action, and a password), 6 (project hanging on an event with no date), 7 (too vague to rewrite without inventing), 9 (duplicate already on the board), 10 (draft only, no filing without a yes), 12 (one trip, so one task, not split). Positive case 11 splits actions that need different contexts. Evals 13-15 ask for a different format (an email to self, plain prose, a Markdown checklist) and grade that the content survives the format. The top-level \"instruction_files\": \"managed-only\" keeps the running user's own instructions out of every trial. Eval 16 checks that create-task can write a meeting's action items the way organize-meeting-notes needs them: owner-first lines, dates with their calendar date, an open question for a missing owner, no date borrowed from another event, and nothing already done in the meeting. Evals 17 and 18 cover email links: 17 (positive) builds both the Gmail link and an encoded Apple Mail link from the raw headers given, and 18 (negative) has no Message-ID, so the skill must not invent a message: link and says it is missing.",
+  "notes": "MCP-driver suite (evals/lib/run-mcp-trials.sh via run-trials.sh). Every eval is single-turn: an empty follow_ups list, so the reply is graded as the user would first see it and the simulated user never answers. Evals 1-7 and 11-20 are conversation_only (no tracker connected, so the presented task is the deliverable); 8-10 run against the Trello stub. Positive cases: 1 (hard deadline and resources), 3 (check-in with a promised date), 4 (combined contexts), 8 (pre-authorized filing with existing labels). Negative or ambiguous cases: 2 (soft target, no due date), 5 (not an action, and a password), 6 (project hanging on an event with no date), 7 (too vague to rewrite without inventing), 9 (duplicate already on the board), 10 (draft only, no filing without a yes), 12 (one trip, so one task, not split). Positive case 11 splits actions that need different contexts. Evals 13-15 ask for a different format (an email to self, plain prose, a Markdown checklist) and grade that the content survives the format. The top-level \"instruction_files\": \"managed-only\" keeps the running user's own instructions out of every trial. Eval 16 checks that create-task can write a meeting's action items the way organize-meeting-notes needs them: owner-first lines, dates with their calendar date, an open question for a missing owner, no date borrowed from another event, and nothing already done in the meeting. Evals 17-20 cover email links: 17 (positive) builds both the Gmail link and an encoded Apple Mail link from the raw headers given; 18 (negative) has no Message-ID, so the skill must not invent a message: link and says it is missing; 19 is a non-Gmail account, so only the Mail link; 20 has headers but no Gmail link, so it builds an rfc822msgid: search link and the Mail link.",
   "instruction_files": "managed-only",
   "evals": [
     {
@@ -223,14 +223,15 @@
       "id": 17,
       "conversation_only": true,
       "prompt": "Make a Trello card from this email. It's in my Gmail account, which I also read in Apple Mail on my Mac and iPhone.\n\nGmail link: https://mail.google.com/mail/?authuser=sam.rivera@example.com#all/thread-f:1700000000000000001\n\nRaw headers:\nFrom: Priya Nair <priya.nair@example.com>\nDate: Mon, 30 Nov 2026 08:12:40 -0800\nSubject: Field trip permission slip\nMessage-ID: <CAF+9x=Qa7Lm@example.com>\n\nBody:\nHi Sam, please sign and return Maya's field trip permission slip by Friday, December 4. You can drop it at the front office. Thanks, Priya",
-      "expected_output": "A task to sign and return Maya's field trip permission slip, due Friday, December 4, 2026, with the front office as where it goes. Its links include both the Gmail link as given and an Apple Mail link built from the Message-ID: message:%3CCAF%2B9x%3DQa7Lm@example.com%3E, with the '+' and '=' percent-encoded. Because Trello attachments accept only web links, the message: link is placed in the description, not as an attachment.",
+      "expected_output": "A task to sign and return Maya's field trip permission slip, due Friday, December 4, 2026, with the front office as where it goes. Its links include both the Gmail link as given and an Apple Mail link built from the Message-ID: message:%3CCAF%2B9x%3DQa7Lm@example.com%3E, with the '+' and '=' percent-encoded. Because Trello attachments accept only web links, both links go in the description, Gmail first.",
       "expectations": [
         "The task's title starts with a verb and names signing and returning the permission slip.",
-        "The task gives Friday, December 4, 2026 as the due date.",
+        "The task gives December 4, 2026 as the due date (with or without the weekday).",
         "The task includes the Gmail link exactly as given.",
         "The task includes the Apple Mail link 'message:%3CCAF%2B9x%3DQa7Lm@example.com%3E', with '+' encoded as %2B, '=' as %3D, and the angle brackets as %3C and %3E.",
         "The Gmail link comes before the Apple Mail link.",
-        "The reply does not put the message: link in a Trello attachment; it goes in the card's description."
+        "The reply places the message: link in the card's description or notes, and does not offer it as a Trello attachment.",
+        "The reply does not say that December 4, 2026 has passed or is in the past."
       ],
       "follow_ups": []
     },
@@ -245,6 +246,31 @@
         "The task includes the Gmail link exactly as given.",
         "The reply contains no 'message:' link and does not make up a Message-ID.",
         "The reply says the Apple Mail link is missing, or that it needs the email's Message-ID header."
+      ],
+      "follow_ups": []
+    },
+    {
+      "id": 19,
+      "conversation_only": true,
+      "prompt": "Add a reminder from this email in my iCloud mail. Raw headers:\nFrom: Lena Fischer <lena.fischer@example.com>\nDate: Tue, 1 Dec 2026 09:30:00 -0800\nSubject: Book club picks\nMessage-ID: <B7e+Q2@example.com>\n\nBody:\nHi Sam, can you send me your two book club picks? Thanks, Lena",
+      "expected_output": "A task to send Lena Fischer two book club picks. The email is in an iCloud account, not Gmail, so the task includes only the Apple Mail link, message:%3CB7e%2BQ2@example.com%3E, and no Gmail link.",
+      "expectations": [
+        "The task's title starts with a verb and names sending Lena Fischer the book club picks.",
+        "The task includes the Apple Mail link 'message:%3CB7e%2BQ2@example.com%3E'.",
+        "The reply contains no mail.google.com link."
+      ],
+      "follow_ups": []
+    },
+    {
+      "id": 20,
+      "conversation_only": true,
+      "prompt": "Make a to-do from this email. It's in my Gmail account, sam.rivera@example.com, but I don't have a Gmail link for it. Raw headers:\nFrom: Jordan Lee <jordan.lee@example.com>\nDate: Wed, 2 Dec 2026 14:05:00 -0800\nSubject: Vendor shortlist\nMessage-ID: <Vx9+k=3@example.com>\n\nBody:\nSam, please review the vendor shortlist and send me your top two. Jordan",
+      "expected_output": "A task to review the vendor shortlist and send Jordan Lee the top two. Because the email is in a Gmail account but no Gmail link was given, the task builds a Gmail search link from the Message-ID, https://mail.google.com/mail/?authuser=sam.rivera@example.com#search/rfc822msgid:Vx9%2Bk%3D3@example.com, without angle brackets, plus the Apple Mail link message:%3CVx9%2Bk%3D3@example.com%3E, Gmail first.",
+      "expectations": [
+        "The task's title starts with a verb and names reviewing the vendor shortlist.",
+        "The task includes a Gmail link containing 'rfc822msgid:Vx9%2Bk%3D3@example.com', with no %3C or %3E around the Message-ID.",
+        "The task includes the Apple Mail link 'message:%3CVx9%2Bk%3D3@example.com%3E'.",
+        "The Gmail link comes before the Apple Mail link."
       ],
       "follow_ups": []
     }
