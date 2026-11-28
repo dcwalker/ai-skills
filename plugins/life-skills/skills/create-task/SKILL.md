@@ -313,8 +313,9 @@ hold a `message:` link there, so put both links in the description, Gmail
 first; the Gmail link can also be an attachment. Outside Markdown, write the
 raw URLs, each labeled. When the headers can't be read, include whatever link
 you have, and say in your reply, not in the task, which link is missing and
-that it needs the email's Message-ID. That note is for a task being written now; a missing Mail link on
-an existing item isn't a gap to flag.
+that it needs the email's Message-ID. That note is only for a task you are
+writing now. When reviewing or triaging items that already exist, a missing
+Mail link is not a gap to flag.
 
 ## Step 5: Present it
 
@@ -345,7 +346,8 @@ Notes:     Done when the confirmation email arrives. Fee is $86, card on file.
            Portal: https://dmv.example.gov/renew  (from the DMV notice, Oct 30)
 Contexts:  @computer
 Due:       Nov 14 (the expiry on the notice)
-Links:     message:%3C18c2f.notice@example.com%3E (the DMV notice email, in Mail)
+Links:     message:%3C18c2f.notice@example.com%3E (the DMV notice email, in Mail;
+           an iCloud account, so no Gmail link)
 ```
 
 The same task as an email to oneself:
