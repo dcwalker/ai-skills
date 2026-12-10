@@ -551,6 +551,22 @@ code {
   background: var(--accent-wash);
 }
 
+/* Fenced code blocks: one box, scrolled sideways when a line is long */
+pre {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  border-radius: 6px;
+  background: var(--accent-wash);
+  line-height: 1.5;
+}
+
+pre code {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+
 /* ---------- Lists ---------- */
 
 ul,
@@ -870,6 +886,7 @@ img {
   h2 + p,
   h6 + p:not(:has(strong)),
   blockquote,
+  pre,
   ul:has(> li > input[type="checkbox"]) {
     border: 1px solid CanvasText;
   }
