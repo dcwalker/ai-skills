@@ -8,9 +8,10 @@ holds no script. Light or dark mode follows the browser.
 It reads the Markdown subset the skill writes: ATX headings, paragraphs (a
 single newline inside one becomes <br>, so attendee names keep their own
 lines), bulleted and numbered lists nested by indentation, task items
-(`- [ ]` and `- [x]`), blockquotes, images, links (including `(<url>)`), bold,
-italics, strikethrough, and inline code. Anything else is kept as text,
-escaped, so nothing is dropped.
+(`- [ ]` and `- [x]`), blockquotes, fenced code blocks (``` or ~~~, at the
+top level or inside a list item or blockquote), images, links (including
+`(<url>)`), bold, italics, strikethrough, and inline code. Anything else is
+kept as text, escaped, so nothing is dropped.
 
 Element mapping (what the stylesheet targets; follow it when building a page
 by hand where this script cannot run):
@@ -23,6 +24,9 @@ by hand where this script cannot run):
   nested bullets            a <ul> inside the <li> (chat exchanges)
   ![alt](path)              <p><img src alt></p>, its caption a <p><em>
   - [ ] / - [x] item        <li><input type="checkbox" disabled[ checked]> ...</li>
+  ```lang fenced code       <pre><code class="language-lang">...</code></pre>, the
+                            code escaped and its whitespace kept, no fences
+                            (no class without an info string)
   #### closing line         <h4>
 The page opens with <div class="page-controls"> holding the palette-switcher
 fieldset (five radio inputs, Harbor checked), sets no data-theme or
@@ -69,6 +73,11 @@ LIST_ITEM = re.compile(r"^([-*+]|\d+[.)])[ \t]+")
 TASK = re.compile(r"^\[([ xX])\][ \t]+")
 IMAGE_ONLY = re.compile(r"^!\[[^\]]*\]\([^)]*\)$")
 RULE = re.compile(r"^(\*\s*){3,}$|^(-\s*){3,}$|^(_\s*){3,}$")
+# An opening code fence: three or more backticks or tildes, then an optional
+# info string (a backtick fence's info string holds no backtick). Neither
+# info string can start with the fence character, so each fence has one
+# possible length and the match cannot backtrack.
+FENCE = re.compile(r"^(`{3,})([^`]*)$|^(~{3,})([^~].*)?$")
 BLANKS = " \t"
 
 
@@ -228,6 +237,8 @@ class Renderer:
         if title and line == line.lstrip():
             level, text = title
             return f"<h{level}>{self.inline(text)}</h{level}>", i + 1
+        if FENCE.match(stripped):
+            return self.code_block(lines, i)
         if RULE.match(stripped):
             return "<hr>", i + 1
         if stripped.startswith(">"):
@@ -246,6 +257,31 @@ class Renderer:
             quote.append(re.sub(r"^\s*>[ \t]?", "", lines[i]))
             i += 1
         return "<blockquote>\n" + "\n".join(self.blocks(quote)) + "\n</blockquote>", i
+
+    def code_block(self, lines, i):
+        """A fenced code block, escaped with its whitespace kept. It ends at a
+        closing fence of the same character at least as long as the opening
+        one, or at the last line when none follows. Each code line loses up
+        to as much indentation as the opening fence has."""
+        indent = indent_of(lines[i])
+        match = FENCE.match(lines[i].strip())
+        fence = match.group(1) or match.group(3)
+        info = ((match.group(2) if match.group(1) else match.group(4)) or "").strip()
+        closing = re.compile(re.escape(fence[0]) + "{" + str(len(fence)) + r",}[ \t]*$")
+        code = []
+        i += 1
+        while i < len(lines) and not closing.match(lines[i].strip()):
+            line = lines[i]
+            code.append(line[min(indent, indent_of(line)):])
+            i += 1
+        if i == len(lines):
+            # Unclosed: the file's trailing blank lines are not code.
+            while code and not code[-1].strip():
+                code.pop()
+        language = info.split()[0] if info else ""
+        class_attr = f' class="language-{html.escape(language, quote=True)}"' if language else ""
+        text = "".join(html.escape(line, quote=False) + "\n" for line in code)
+        return f"<pre><code{class_attr}>{text}</code></pre>", min(i + 1, len(lines))
 
     def paragraph(self, lines, i):
         para = []
@@ -276,11 +312,15 @@ class Renderer:
             checked = " checked" if task.group(1).lower() == "x" else ""
             checkbox = f'<input type="checkbox" disabled{checked}> '
             first = first[task.end():]
+        if FENCE.match(first.strip()):
+            # A fence on the marker line opens a code block, not lead text.
+            children = self.blocks([first] + rest)
+            return f"<li>{checkbox}\n" + "\n".join(children) + "\n</li>"
         # Lines that continue the first paragraph (not a new block) join it.
         lead = [first]
         while rest and rest[0].strip() and not (
                 LIST_ITEM.match(rest[0]) or rest[0].strip().startswith(">")
-                or IMAGE_ONLY.match(rest[0].strip())):
+                or IMAGE_ONLY.match(rest[0].strip()) or FENCE.match(rest[0].strip())):
             lead.append(rest.pop(0).strip())
         text = "<br>\n".join(self.inline(part) for part in lead)
         children = self.blocks(rest)
@@ -332,7 +372,8 @@ def ends_paragraph(line, started):
     if not stripped:
         return True
     return started and bool(LIST_ITEM.match(line) or stripped.startswith(">")
-                            or heading(stripped) or IMAGE_ONLY.match(stripped))
+                            or heading(stripped) or IMAGE_ONLY.match(stripped)
+                            or FENCE.match(stripped))
 
 
 def blank_continues(lines, i, indent):
