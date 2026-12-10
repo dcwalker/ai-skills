@@ -74,8 +74,10 @@ TASK = re.compile(r"^\[([ xX])\][ \t]+")
 IMAGE_ONLY = re.compile(r"^!\[[^\]]*\]\([^)]*\)$")
 RULE = re.compile(r"^(\*\s*){3,}$|^(-\s*){3,}$|^(_\s*){3,}$")
 # An opening code fence: three or more backticks or tildes, then an optional
-# info string (a backtick fence's info string holds no backtick).
-FENCE = re.compile(r"^(`{3,})([^`]*)$|^(~{3,})(.*)$")
+# info string (a backtick fence's info string holds no backtick). Neither
+# info string can start with the fence character, so each fence has one
+# possible length and the match cannot backtrack.
+FENCE = re.compile(r"^(`{3,})([^`]*)$|^(~{3,})([^~].*)?$")
 BLANKS = " \t"
 
 
@@ -264,7 +266,7 @@ class Renderer:
         indent = indent_of(lines[i])
         match = FENCE.match(lines[i].strip())
         fence = match.group(1) or match.group(3)
-        info = (match.group(2) if match.group(1) else match.group(4)).strip()
+        info = ((match.group(2) if match.group(1) else match.group(4)) or "").strip()
         closing = re.compile(re.escape(fence[0]) + "{" + str(len(fence)) + r",}[ \t]*$")
         code = []
         i += 1
