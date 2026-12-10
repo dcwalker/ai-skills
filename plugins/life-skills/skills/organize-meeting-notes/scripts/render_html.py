@@ -312,6 +312,10 @@ class Renderer:
             checked = " checked" if task.group(1).lower() == "x" else ""
             checkbox = f'<input type="checkbox" disabled{checked}> '
             first = first[task.end():]
+        if FENCE.match(first.strip()):
+            # A fence on the marker line opens a code block, not lead text.
+            children = self.blocks([first] + rest)
+            return f"<li>{checkbox}\n" + "\n".join(children) + "\n</li>"
         # Lines that continue the first paragraph (not a new block) join it.
         lead = [first]
         while rest and rest[0].strip() and not (
