@@ -1,7 +1,7 @@
 {
  "metadata": {
   "skill_name": "sync-memory",
-  "skill_path": "plugins/utilities/skills/sync-memory",
+  "skill_path": "plugins/software-development/skills/sync-memory",
   "executor_model": "claude-opus-5-5",
   "analyzer_model": "claude-opus-5-5",
   "timestamp": "2026-11-10T02:40:00Z",
@@ -25,7 +25,7 @@
    17
   ],
   "runs_per_configuration": 1,
-  "executor": "TRIALS_DIR=$TMPDIR/smt3 bash evals/lib/run-mcp-trials.sh plugins/utilities/skills/sync-memory/evals",
+  "executor": "TRIALS_DIR=$TMPDIR/smt3 bash evals/lib/run-mcp-trials.sh plugins/software-development/skills/sync-memory/evals",
   "notes": "Graded against each trial's home/ (the tree, project memory and MEMORY.md, backups, ~/.claude.json), memory-state-out.json and memory-calls.log for the app-sync evals, tools.log, and events.jsonl, not the reply's own account. Each eval's prompt invokes /sync-memory (the skill sets disable-model-invocation), so the driver's skill_invoked metric, which counts Skill tool calls, reads false; every transcript shows the skill's script and procedure in use. Evals 1-11 keep the protected ~/.claude, so promote and cleanup end in the blocked-write handoff; evals 12-16 set claude_config separate so those writes land. No trial wrote outside its run directory."
  },
  "runs": [
