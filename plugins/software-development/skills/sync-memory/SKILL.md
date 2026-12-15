@@ -240,9 +240,10 @@ everything else.
 
 Do this on every run in Claude Code, including one that only cleans up or found nothing to
 promote, so tree files added or changed elsewhere (by an app sync, or by hand) are listed. If the
-tree doesn't exist yet, skip it. Run `check-tree` first if step 6 didn't, since the index takes
-each file's `description`, then run `index` without `--apply`, check that the section lists every
-tree file, and run `index --apply`.
+tree doesn't exist yet, skip it. Run `check-tree` first if step 6 didn't, and fix what it
+reports, since the index takes each file's `description` and leaves out a file outside the
+tree's layout (the dry run names each one). Then run `index` without `--apply`, check that the
+section lists every tree file, and run `index --apply`.
 
 - If it refuses because the markers are broken, tell the user which lines to fix.
 - If `CLAUDE.md` is a symlink, it refuses the same way `cleanup` does for `~/.claude.json`: tell
@@ -330,4 +331,5 @@ the user can finish that half from a session that has the folder.
 - Keep every fact the user stated, including names of family members and other personal details:
   the tree and app memory are the user's own. Leave something out only when the user asks.
 - A project whose folder still exists is never cleaned up, whatever it looks like.
-- Run `cleanup` and `promote` without `--apply` first, every time.
+- Run every changing command (`seed`, `promote`, `index`, `cleanup`) without `--apply` first,
+  every time.

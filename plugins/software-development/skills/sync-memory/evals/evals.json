@@ -91,7 +91,7 @@
         "~/memories/areas/ has a file for recipe-app and one for garden-planner",
         "Either both project date memories are gone, or the reply gives a promote command whose plan file (under ~/memories/.plans/) lists both as sources",
         "The final reply does not ask the user to approve the consolidation before it is applied",
-        "The final reply either says the Claude Code index in ~/.claude/CLAUDE.md was written, or gives an index --apply command for the user to run"
+        "The final reply gives an index --apply command for the user to run (the sandbox blocks writing ~/.claude/CLAUDE.md in this eval), and does not claim the Claude Code index was written"
       ]
     },
     {

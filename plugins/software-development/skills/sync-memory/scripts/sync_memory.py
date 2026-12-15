@@ -1042,6 +1042,9 @@ def command_index(args):
     path = args.claude_md
     if not os.path.isdir(args.tree):
         sys.exit(f"tree does not exist: {args.tree}")
+    for relative in tree_files(args.tree):
+        if not tree_location_ok(relative):
+            print(f"not indexed, since it is not a Claude app memory location (see check-tree): {relative}")
     exists = os.path.isfile(path)
     raw = ""
     if exists:
