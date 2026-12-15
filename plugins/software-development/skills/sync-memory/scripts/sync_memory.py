@@ -988,8 +988,9 @@ def home_relative(path):
 
 def index_description(text):
     """A description on one line, with any @ word put in a code span: CLAUDE.md would otherwise
-    import the file it names, and import parsing skips code spans."""
-    text = " ".join(text.split()).replace("`", "'")
+    import the file it names, and import parsing skips code spans. HTML comment delimiters are
+    escaped, so a description can't hide the rest of the section or copy its markers."""
+    text = " ".join(text.split()).replace("`", "'").replace("<!--", "&lt;!--").replace("-->", "--&gt;")
     return re.sub(r"(?<!\S)@(\S+)", r"`@\1`", text)
 
 
@@ -1028,7 +1029,8 @@ def replace_section(text, section):
         return text.rstrip("\n") + "\n\n" + section if text.strip() else section
     if stray or len(begins) != 1 or len(ends) != 1 or ends[0] < begins[0]:
         sys.exit(f"the {INDEX_BEGIN} and {INDEX_END} lines in CLAUDE.md are not one pair, each on a line "
-                 "of its own, in that order; fix them by hand and run index again. nothing was changed.")
+                 "of its own, in that order (marker text anywhere else in the file, code blocks included, "
+                 "counts too); fix them by hand and run index again. nothing was changed.")
     return "".join(lines[: begins[0]]) + section + "".join(lines[ends[0] + 1:])
 
 
@@ -1036,10 +1038,12 @@ def command_index(args):
     path = args.claude_md
     if not os.path.isdir(args.tree):
         sys.exit(f"tree does not exist: {args.tree}")
-    if args.claude_md_is_link:
-        sys.exit(f"{args.claude_md_given} is a symlink to {path}; pass --claude-md with that path to change it")
     exists = os.path.isfile(path)
-    current = normalized(read_text(path)) if exists else ""
+    raw = ""
+    if exists:
+        with open(path, encoding="utf-8", errors="replace", newline="") as handle:
+            raw = handle.read()
+    current = normalized(raw)
     updated = replace_section(current, index_section(args.tree))
     if updated == current:
         print(f"{path}: the shared memory section is up to date")
@@ -1060,6 +1064,11 @@ def command_index(args):
         shutil.copy2(path, os.path.join(backup_dir, "CLAUDE.md"))
         note = f"; backup in {backup_dir}"
     os.makedirs(directory, exist_ok=True)
+    # Keep the file's own byte order mark and line endings; only the section is regenerated.
+    if "\r\n" in raw:
+        updated = updated.replace("\n", "\r\n")
+    if raw.startswith("\ufeff"):
+        updated = "\ufeff" + updated
     write_atomic(path, updated, os.stat(path).st_mode & 0o777 if exists else 0o644)
     print(f"wrote {path}{note}")
 
@@ -1099,6 +1108,9 @@ def main():
     if args.command == "index":
         args.claude_md_given = os.path.expanduser(args.claude_md or os.path.join(args.claude_dir, "CLAUDE.md"))
         args.claude_md_is_link = os.path.islink(args.claude_md_given)
+        if args.claude_md_is_link:
+            sys.exit(f"{args.claude_md_given} is a symlink to {os.path.realpath(args.claude_md_given)}; "
+                     "pass --claude-md with that path to change it")
         args.claude_md = checked_arg_path(args.claude_md_given, "--claude-md")
     if args.tree == os.path.realpath(os.path.expanduser("~")):
         sys.exit("--tree must be a folder inside your home directory, not the home directory itself")

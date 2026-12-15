@@ -32,9 +32,9 @@ script, which only reports unless told to apply.
 
 Ask the user only about conflicting information: two statements that can't both be true (between
 two memories, a memory and the tree, or the tree and the app), and the script's safety refusals
-in step 7, where what is on disk disagrees with what cleanup expects. Everything else applies
+in steps 7 and 8, where what is on disk disagrees with what the script expects. Everything else applies
 without waiting for approval: the per-project tidying, promotion, project summaries, index fixes,
-cleanup of dead projects, and the app sync. Dry runs, write checks, and backups keep it
+the Claude Code index in `~/.claude/CLAUDE.md`, cleanup of dead projects, and the app sync. Dry runs, write checks, and backups keep it
 reversible, and the report at the end says exactly what changed.
 
 ## Where memory lives
@@ -235,15 +235,22 @@ everything else.
    editing `MEMORY.md` directly. Retirements from step 2 are rows in the same plan,
    `{"action": "retire", "source": "..."}`, so they are backed up like every removal.
 4. Run `check-tree` and fix anything it reports.
-5. Regenerate the Claude Code index: run `index` without `--apply`, check that the section lists
-   every tree file, then run `index --apply`. Run it on every run, even when nothing was
-   promoted, so tree files added or changed elsewhere (by an app sync, or by hand) are listed. Do
-   it after `check-tree` passes, since the index takes each file's `description`. If it refuses
-   because the markers are broken, tell the user which lines to fix. If `CLAUDE.md` is a symlink,
-   it refuses the same way `cleanup` does for `~/.claude.json`: tell the user where the link
-   points and ask before running it with `--claude-md` set to that path.
 
-### 7. Clean up dead projects
+### 7. Refresh the Claude Code index
+
+Do this on every run in Claude Code, including one that only cleans up or found nothing to
+promote, so tree files added or changed elsewhere (by an app sync, or by hand) are listed. If the
+tree doesn't exist yet, skip it. Run `check-tree` first if step 6 didn't, since the index takes
+each file's `description`, then run `index` without `--apply`, check that the section lists every
+tree file, and run `index --apply`.
+
+- If it refuses because the markers are broken, tell the user which lines to fix.
+- If `CLAUDE.md` is a symlink, it refuses the same way `cleanup` does for `~/.claude.json`: tell
+  the user where the link points and ask before running it with `--claude-md` set to that path.
+- If the user sets `CLAUDE_CONFIG_DIR`, Claude Code loads the `CLAUDE.md` in that directory, so
+  pass `--claude-md` with that path.
+
+### 8. Clean up dead projects
 
 Run `cleanup` without `--apply` and check what it would remove, then run `cleanup --apply`. It only
 touches projects whose recorded path is provably gone: a project whose folder still exists is never
@@ -271,7 +278,7 @@ the conflicts cleanup can meet, so each one is a question for the user:
   before running with `--claude-json` set to that path. Meanwhile remove the transcripts alone
   with `--skip-claude-json`, which leaves `~/.claude.json` and its target untouched.
 
-### 8. Report
+### 9. Report
 
 Say what moved where, what was retired or edited in each project (with the date assumed for each
 converted relative date), which summaries were added, which index problems were fixed,
