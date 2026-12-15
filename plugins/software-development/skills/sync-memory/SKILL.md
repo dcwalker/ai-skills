@@ -247,8 +247,8 @@ tree file, and run `index --apply`.
 - If it refuses because the markers are broken, tell the user which lines to fix.
 - If `CLAUDE.md` is a symlink, it refuses the same way `cleanup` does for `~/.claude.json`: tell
   the user where the link points and ask before running it with `--claude-md` set to that path.
-- If the user sets `CLAUDE_CONFIG_DIR`, Claude Code loads the `CLAUDE.md` in that directory, so
-  pass `--claude-md` with that path.
+- If `--apply` is refused because it can't write (usually the sandbox), give the user the
+  `index --apply` command to run in a terminal, after the promote command if there is one.
 
 ### 8. Clean up dead projects
 

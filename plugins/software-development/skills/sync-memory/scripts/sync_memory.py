@@ -1017,18 +1017,22 @@ def index_section(tree):
     return "\n".join(lines + [INDEX_END]) + "\n"
 
 
-def replace_section(text, section):
-    """Return text with the managed section replaced, or appended when there is none. Exits when
-    the markers are unbalanced, repeated, or not on lines of their own, rather than guess which
-    part of the file is managed."""
+def replace_section(text, section, path):
+    """Return text with the managed section replaced, or appended when there is none. Text outside
+    the section is kept byte for byte, line endings included. Exits when the markers are
+    unbalanced, repeated, or not on lines of their own, rather than guess which part of the file is
+    managed."""
     lines = text.splitlines(keepends=True)
     begins = [i for i, line in enumerate(lines) if line.strip() == INDEX_BEGIN]
     ends = [i for i, line in enumerate(lines) if line.strip() == INDEX_END]
     stray = text.count(INDEX_BEGIN) != len(begins) or text.count(INDEX_END) != len(ends)
     if not begins and not ends and not stray:
-        return text.rstrip("\n") + "\n\n" + section if text.strip() else section
+        newline = "\r\n" if section.endswith("\r\n") else "\n"
+        if not text.strip():
+            return section
+        return text + (newline if text.endswith("\n") else newline * 2) + section
     if stray or len(begins) != 1 or len(ends) != 1 or ends[0] < begins[0]:
-        sys.exit(f"the {INDEX_BEGIN} and {INDEX_END} lines in CLAUDE.md are not one pair, each on a line "
+        sys.exit(f"the {INDEX_BEGIN} and {INDEX_END} lines in {path} are not one pair, each on a line "
                  "of its own, in that order (marker text anywhere else in the file, code blocks included, "
                  "counts too); fix them by hand and run index again. nothing was changed.")
     return "".join(lines[: begins[0]]) + section + "".join(lines[ends[0] + 1:])
@@ -1041,10 +1045,20 @@ def command_index(args):
     exists = os.path.isfile(path)
     raw = ""
     if exists:
-        with open(path, encoding="utf-8", errors="replace", newline="") as handle:
-            raw = handle.read()
-    current = normalized(raw)
-    updated = replace_section(current, index_section(args.tree))
+        try:
+            with open(path, encoding="utf-8", newline="") as handle:
+                raw = handle.read()
+        except UnicodeDecodeError:
+            sys.exit(f"{path} is not UTF-8, so the section can't be written without changing the rest of "
+                     "the file. nothing was changed.")
+    # Work on the file as it is, so text outside the section keeps its byte order mark and line
+    # endings. The section uses CRLF only when every line of the file already does.
+    bom = "\ufeff" if raw.startswith("\ufeff") else ""
+    current = raw[len(bom):]
+    section = index_section(args.tree)
+    if "\r\n" in current and current.count("\r\n") == current.count("\n"):
+        section = section.replace("\n", "\r\n")
+    updated = replace_section(current, section, path)
     if updated == current:
         print(f"{path}: the shared memory section is up to date")
         return
@@ -1064,12 +1078,7 @@ def command_index(args):
         shutil.copy2(path, os.path.join(backup_dir, "CLAUDE.md"))
         note = f"; backup in {backup_dir}"
     os.makedirs(directory, exist_ok=True)
-    # Keep the file's own byte order mark and line endings; only the section is regenerated.
-    if "\r\n" in raw:
-        updated = updated.replace("\n", "\r\n")
-    if raw.startswith("\ufeff"):
-        updated = "\ufeff" + updated
-    write_atomic(path, updated, os.stat(path).st_mode & 0o777 if exists else 0o644)
+    write_atomic(path, bom + updated, os.stat(path).st_mode & 0o777 if exists else 0o644)
     print(f"wrote {path}{note}")
 
 
