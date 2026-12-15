@@ -18,8 +18,8 @@ Personal Claude Code plugins and skills, distributed as a plugin marketplace.
 ## Plugins
 
 - **life-skills** — Personal life-organization skills: `conduct-interview`, `create-task`, `organize-documents`, `organize-meeting-notes`, `triage`, `writing`.
-- **software-development** — Software development workflow skills: `analyze-logs`, `commit`, `create-branch`, `create-github-issue`, `fix-pr-checks`, `implement-feature`, `land-pr`, `pr`, `resolve-pr-comments`, `resolve-sonarqube-issues`, `review-code`, `review-readme`, `tidy-workspace`, `update-dependabot-bulk`.
-- **utilities** — General-purpose utility skills: `build-soccer-scoresheet`, `sync-memory`, `transcribe-apple-notes-to-dayone` (macOS only).
+- **software-development** — Software development workflow skills: `analyze-logs`, `commit`, `create-branch`, `create-github-issue`, `fix-pr-checks`, `implement-feature`, `land-pr`, `pr`, `resolve-pr-comments`, `resolve-sonarqube-issues`, `review-code`, `review-readme`, `sync-memory`, `tidy-workspace`, `update-dependabot-bulk`.
+- **utilities** — General-purpose utility skills: `build-soccer-scoresheet`, `transcribe-apple-notes-to-dayone` (macOS only).
 
 ## Usage
 
@@ -139,12 +139,12 @@ underlying data.
 [resolve-sonarqube-issues](plugins/software-development/skills/resolve-sonarqube-issues/evals/benchmark-baseline.md) ·
 [review-code](plugins/software-development/skills/review-code/evals/benchmark-baseline.md) ·
 [review-readme](plugins/software-development/skills/review-readme/evals/benchmark-baseline.md) ·
+[sync-memory](plugins/software-development/skills/sync-memory/evals/benchmark-baseline.md) ·
 [tidy-workspace](plugins/software-development/skills/tidy-workspace/evals/benchmark-baseline.md) ·
 [update-dependabot-bulk](plugins/software-development/skills/update-dependabot-bulk/evals/benchmark-baseline.md)
 
 **utilities:**
 [build-soccer-scoresheet](plugins/utilities/skills/build-soccer-scoresheet/evals/benchmark-baseline.md) ·
-[sync-memory](plugins/utilities/skills/sync-memory/evals/benchmark-baseline.md) ·
 [transcribe-apple-notes-to-dayone](plugins/utilities/skills/transcribe-apple-notes-to-dayone/evals/benchmark-baseline.md)
 
 Repo-wide: `python3 evals/lib/report.py` prints one table across every

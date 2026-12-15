@@ -14,7 +14,7 @@ description: >
   skill instead; this skill runs that pass on every project as its first step.
 disable-model-invocation: true
 metadata:
-  category: utilities
+  category: software-development
 ---
 
 # Sync Memory

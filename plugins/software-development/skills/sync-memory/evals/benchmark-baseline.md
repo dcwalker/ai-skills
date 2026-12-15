@@ -4,7 +4,7 @@
 **Grader**: claude-opus-5-5
 **Date**: 2026-11-10
 **Evals**: 1-17 (1 run each, with_skill only)
-**Driver**: `TRIALS_DIR=$TMPDIR/smt3 bash evals/lib/run-mcp-trials.sh plugins/utilities/skills/sync-memory/evals`
+**Driver**: `TRIALS_DIR=$TMPDIR/smt3 bash evals/lib/run-mcp-trials.sh plugins/software-development/skills/sync-memory/evals`
 
 ## Summary
 
