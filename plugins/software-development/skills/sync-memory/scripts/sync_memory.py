@@ -1050,13 +1050,18 @@ def read_claude_md(path):
                  "the file. nothing was changed.")
 
 
+def report_unindexed(tree):
+    """Name each tree file outside the Claude app memory layout, which the index leaves out."""
+    for relative in tree_files(tree):
+        if not tree_location_ok(relative):
+            print(f"not indexed, since it is not a Claude app memory location (see check-tree): {relative}")
+
+
 def command_index(args):
     path = args.claude_md
     if not os.path.isdir(args.tree):
         sys.exit(f"tree does not exist: {args.tree}")
-    for relative in tree_files(args.tree):
-        if not tree_location_ok(relative):
-            print(f"not indexed, since it is not a Claude app memory location (see check-tree): {relative}")
+    report_unindexed(args.tree)
     exists = os.path.isfile(path)
     raw = read_claude_md(path)
     # Work on the file as it is, so text outside the section keeps its byte order mark and line
