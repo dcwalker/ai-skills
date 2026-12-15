@@ -241,9 +241,7 @@ everything else.
    it after `check-tree` passes, since the index takes each file's `description`. If it refuses
    because the markers are broken, tell the user which lines to fix. If `CLAUDE.md` is a symlink,
    it refuses the same way `cleanup` does for `~/.claude.json`: tell the user where the link
-   points and ask before running it with `--claude-md` set to that path. When `CLAUDE_CONFIG_DIR`
-   is set, Claude Code loads the `CLAUDE.md` in that directory instead, so pass `--claude-md`
-   with that path.
+   points and ask before running it with `--claude-md` set to that path.
 
 ### 7. Clean up dead projects
 
