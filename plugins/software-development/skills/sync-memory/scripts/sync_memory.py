@@ -1038,6 +1038,18 @@ def replace_section(text, section, path):
     return "".join(lines[: begins[0]]) + section + "".join(lines[ends[0] + 1:])
 
 
+def read_claude_md(path):
+    """Return CLAUDE.md exactly as stored, line endings included, or "" when it doesn't exist."""
+    if not os.path.isfile(path):
+        return ""
+    try:
+        with open(path, encoding="utf-8", newline="") as handle:
+            return handle.read()
+    except UnicodeDecodeError:
+        sys.exit(f"{path} is not UTF-8, so the section can't be written without changing the rest of "
+                 "the file. nothing was changed.")
+
+
 def command_index(args):
     path = args.claude_md
     if not os.path.isdir(args.tree):
@@ -1046,14 +1058,7 @@ def command_index(args):
         if not tree_location_ok(relative):
             print(f"not indexed, since it is not a Claude app memory location (see check-tree): {relative}")
     exists = os.path.isfile(path)
-    raw = ""
-    if exists:
-        try:
-            with open(path, encoding="utf-8", newline="") as handle:
-                raw = handle.read()
-        except UnicodeDecodeError:
-            sys.exit(f"{path} is not UTF-8, so the section can't be written without changing the rest of "
-                     "the file. nothing was changed.")
+    raw = read_claude_md(path)
     # Work on the file as it is, so text outside the section keeps its byte order mark and line
     # endings. The section uses CRLF only when every line of the file already does.
     bom = "\ufeff" if raw.startswith("\ufeff") else ""
@@ -1065,8 +1070,12 @@ def command_index(args):
     if updated == current:
         print(f"{path}: the shared memory section is up to date")
         return
-    verb = ("replace the shared memory section in" if INDEX_BEGIN in current
-            else "add a shared memory section to" if exists else "create")
+    if INDEX_BEGIN in current:
+        verb = "replace the shared memory section in"
+    elif exists:
+        verb = "add a shared memory section to"
+    else:
+        verb = "create"
     print(f"{'' if args.apply else 'would '}{verb} {path}:\n")
     print(index_section(args.tree))
     if not args.apply:
