@@ -203,7 +203,3 @@ Every pull request runs two GitHub Actions workflows from
   the `skip-code-review` label skips it.
 - **Sensitive info check** scans for denylisted personal information on PRs,
   pushes to `main`, and a weekly schedule.
-
-The repo's [`.mcp.json`](.mcp.json) connects agents working here to
-SonarCloud's MCP server, reading the token from the `SONAR_TOKEN` environment
-variable.
