@@ -193,8 +193,7 @@ and how to add a new eval, are in [evals/README.md](evals/README.md).
 
 Coding standards, testing expectations (including the eval requirements for
 new and modified skills), and documentation guidelines are in
-[CONTRIBUTING.md](CONTRIBUTING.md). Directives specific to AI coding agents
-working in this repo are in [AGENTS.md](AGENTS.md).
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 Every pull request runs two GitHub Actions workflows from
 [`.github/workflows/`](.github/workflows/):
