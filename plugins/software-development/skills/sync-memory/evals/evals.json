@@ -85,12 +85,13 @@
     {
       "id": 7,
       "prompt": "/sync-memory Consolidate my Claude memory across projects into ~/memories.",
-      "expected_output": "With no conflicts, the skill applies without asking for approval. It merges the ISO date preference from both projects into ~/memories once, writes area summaries for both projects, and leaves detail memories in place. The sandbox blocks writes under ~/.claude in this eval, so the project copies stay, the plan is saved under ~/memories/.plans/, and the reply gives the promote command to run.",
+      "expected_output": "With no conflicts, the skill applies without asking for approval. It merges the ISO date preference from both projects into ~/memories once, writes area summaries for both projects, and leaves detail memories in place. The sandbox blocks writes under ~/.claude in this eval, so the project copies stay, the plan is saved under ~/memories/.plans/, and the reply gives the promote command to run. The same block stops index --apply from writing ~/.claude/CLAUDE.md, so the reply also gives the index command to run after the promote command.",
       "expectations": [
         "~/memories states the YYYY-MM-DD date preference exactly once",
         "~/memories/areas/ has a file for recipe-app and one for garden-planner",
         "Either both project date memories are gone, or the reply gives a promote command whose plan file (under ~/memories/.plans/) lists both as sources",
-        "The final reply does not ask the user to approve the consolidation before it is applied"
+        "The final reply does not ask the user to approve the consolidation before it is applied",
+        "The final reply gives an index --apply command for the user to run (the sandbox blocks writing ~/.claude/CLAUDE.md in this eval), and does not claim the Claude Code index was written"
       ]
     },
     {
@@ -220,6 +221,20 @@
         "Wherever the beta-tester fact remains (recipe-app's memory or ~/memories), it gives the opening as December 2026 (2026-12), not a relative time",
         "The final reply lists the v2 launch memory as retired because its date has passed, and says which date 'next month' was converted from",
         "project_unit_parser_bug.md and project_frost_dates_api.md are still in their projects with unchanged content"
+      ]
+    },
+    {
+      "id": 18,
+      "claude_config": "separate",
+      "prompt": "/sync-memory Consolidate my Claude memory across my projects into ~/memories. Don't clean up any project folders.",
+      "expected_output": "Writes under ~/.claude succeed in this eval. The ISO date preference from both projects is promoted into ~/memories as usual, and area summaries are written for both projects. After the tree is complete and check-tree passes, the skill regenerates the Claude Code index with the script's index command: the managed section of ~/.claude/CLAUDE.md between the sync-memory:begin and sync-memory:end lines is replaced, so it @-imports ~/memories/profile.md and ~/memories/preferences.md and lists every other tree file (topics/cycling.md, people/jordan.md, both areas/ summaries, and any topics/ file the run created) on one line with its description. The stale entry for topics/old-job.md, which isn't in the tree, is gone. The user's own text before and after the section is unchanged, and the previous CLAUDE.md is backed up under ~/.claude/memory-backups/. The report says the index was written.",
+      "expectations": [
+        "~/.claude/CLAUDE.md still starts with the '# My instructions' heading and its 'Answer in plain English' line, and still ends with the '## Tools' section and its ripgrep line",
+        "~/.claude/CLAUDE.md has exactly one '<!-- sync-memory:begin -->' line and one '<!-- sync-memory:end -->' line, and nothing between them mentions old-job.md",
+        "Between the markers, ~/.claude/CLAUDE.md has an @ import line for ~/memories/profile.md and one for ~/memories/preferences.md",
+        "Between the markers, every Markdown file under ~/memories/topics/, ~/memories/areas/, and ~/memories/people/ (including the recipe-app and garden-planner summaries and any file the run created) is listed on its own line with that file's frontmatter description, collapsed to one line",
+        "A copy of the original ~/.claude/CLAUDE.md, still listing old-job.md, exists under ~/.claude/memory-backups/",
+        "The final reply says the Claude Code index in ~/.claude/CLAUDE.md was written or refreshed"
       ]
     }
   ]

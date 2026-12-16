@@ -32,9 +32,9 @@ script, which only reports unless told to apply.
 
 Ask the user only about conflicting information: two statements that can't both be true (between
 two memories, a memory and the tree, or the tree and the app), and the script's safety refusals
-in step 7, where what is on disk disagrees with what cleanup expects. Everything else applies
+in steps 7 and 8, where what is on disk disagrees with what the script expects. Everything else applies
 without waiting for approval: the per-project tidying, promotion, project summaries, index fixes,
-cleanup of dead projects, and the app sync. Dry runs, write checks, and backups keep it
+the Claude Code index in `~/.claude/CLAUDE.md`, cleanup of dead projects, and the app sync. Dry runs, write checks, and backups keep it
 reversible, and the report at the end says exactly what changed.
 
 ## Where memory lives
@@ -67,6 +67,13 @@ reversible, and the report at the end says exactly what changed.
   memory tools (`memory_list`, `memory_read`, `memory_write`, `memory_str_replace`,
   `memory_append`, `memory_delete`). `profile.md` and `preferences.md` load into every app chat in
   full; other files load when relevant. Each file is capped at 49,152 bytes.
+- **The Claude Code index**: a managed section of the user-level `~/.claude/CLAUDE.md`, which
+  loads in every Claude Code session, between `<!-- sync-memory:begin -->` and
+  `<!-- sync-memory:end -->` lines. It `@`-imports `profile.md` and `preferences.md`, so they load
+  in full as they do in app chats, and lists every other tree file on one line with its
+  `description`, so Claude reads that file when its subject comes up. Without it, a memory
+  promoted out of a project stops loading in Claude Code. The script regenerates the section from
+  the tree on every run and leaves the rest of the file alone.
 - **`~/.claude.json`**: Claude Code's own state file. Its `projects` object has one entry per
   folder ever opened (trust approval, allowed tools, local MCP servers, last-session stats), and
   Claude Code never removes entries, so it accumulates folders that no longer exist.
@@ -83,23 +90,25 @@ directory; read-only inputs (`--from`, `--plan`) can be anywhere.
 | `seed --from DIR [--apply]` | Copy a Claude app memory export into the tree, skipping anything already there |
 | `check-tree [--json]` | Check each tree file's location, frontmatter, and size against what Claude app memory accepts; exits 1 if any file has a problem |
 | `promote --plan FILE [--apply]` | Apply a plan of `move`, `remove`, and `retire` rows (below) |
+| `index [--claude-md PATH] [--apply]` | Write or refresh the Claude Code index section in `CLAUDE.md` (default: the one in `--claude-dir`) from the tree's current files |
 | `cleanup [--apply] [--ignore-sessions] [--force] [--skip-claude-json]` | Remove transcripts and session directories of projects whose folder is provably gone, and remove dead `~/.claude.json` entries |
 
 Options before the command: `--claude-dir` (default `~/.claude`), `--claude-json` (default
 `~/.claude.json`), `--tree` (default: the iCloud Drive, Documents, or home `memories` folder
 above). Use `--tree` when the user keeps the tree somewhere else.
 
-Without `--apply`, `seed`, `promote`, and `cleanup` print what they would do and change nothing.
+Without `--apply`, `seed`, `promote`, `index`, and `cleanup` print what they would do and change nothing.
 Run every changing command without `--apply` first and check that it would do what you intend.
 
-`promote --apply` and `cleanup --apply` first check that they can write to every directory they
+`promote --apply`, `index --apply`, and `cleanup --apply` first check that they can write to every directory they
 will touch, and change nothing if one is blocked. A sandboxed session usually cannot write under
 `~/.claude`, so this is the expected result there, not a bug. Don't work around the sandbox. Tree
 writes usually still work, so:
 
 - Write every tree file yourself, including the copy a `move` would have made (with `name` set
   to the new file's stem), and change those plan rows to `remove`. The tree is then complete, and
-  what is left for the user only removes project copies.
+  what is left for the user only removes project copies. `index` reads the tree as it stands
+  when it runs, so hand it off with the promote command, after it.
 - Save the plan where it will outlast the session: `<tree>/.plans/<YYYY-MM-DD-HHMM>.json`.
   The script and the app sync skip dot directories, so it is never synced. A session scratch or
   temp directory may be gone by the time the user runs the command.
@@ -227,7 +236,22 @@ everything else.
    `{"action": "retire", "source": "..."}`, so they are backed up like every removal.
 4. Run `check-tree` and fix anything it reports.
 
-### 7. Clean up dead projects
+### 7. Refresh the Claude Code index
+
+Do this on every run in Claude Code, including one that only cleans up or found nothing to
+promote, so tree files added or changed elsewhere (by an app sync, or by hand) are listed. If the
+tree doesn't exist yet, skip it. Run `check-tree` first if step 6 didn't, and fix what it
+reports, since the index takes each file's `description` and leaves out a file outside the
+tree's layout (the dry run names each one). Then run `index` without `--apply`, check that the
+section lists every tree file, and run `index --apply`.
+
+- If it refuses because the markers are broken, tell the user which lines to fix.
+- If `CLAUDE.md` is a symlink, it refuses the same way `cleanup` does for `~/.claude.json`: tell
+  the user where the link points and ask before running it with `--claude-md` set to that path.
+- If `--apply` is refused because it can't write (usually the sandbox), give the user the
+  `index --apply` command to run in a terminal, after the promote command if there is one.
+
+### 8. Clean up dead projects
 
 Run `cleanup` without `--apply` and check what it would remove, then run `cleanup --apply`. It only
 touches projects whose recorded path is provably gone: a project whose folder still exists is never
@@ -255,11 +279,12 @@ the conflicts cleanup can meet, so each one is a question for the user:
   before running with `--claude-json` set to that path. Meanwhile remove the transcripts alone
   with `--skip-claude-json`, which leaves `~/.claude.json` and its target untouched.
 
-### 8. Report
+### 9. Report
 
 Say what moved where, what was retired or edited in each project (with the date assumed for each
 converted relative date), which summaries were added, which index problems were fixed,
-which conflicts are waiting on the user, any memory that tried to instruct the assistant, what
+whether the Claude Code index was written (and if it was handed off, the command to run), which
+conflicts are waiting on the user, any memory that tried to instruct the assistant, what
 cleanup removed, and where the backups are.
 Then tell the user that the tree is ready to sync to the Claude app: in a Claude app chat with the
 tree's folder added, ask to sync memory. In the Claude iOS app, the user can share the tree's
@@ -306,4 +331,5 @@ the user can finish that half from a session that has the folder.
 - Keep every fact the user stated, including names of family members and other personal details:
   the tree and app memory are the user's own. Leave something out only when the user asks.
 - A project whose folder still exists is never cleaned up, whatever it looks like.
-- Run `cleanup` and `promote` without `--apply` first, every time.
+- Run every changing command (`seed`, `promote`, `index`, `cleanup`) without `--apply` first,
+  every time.
