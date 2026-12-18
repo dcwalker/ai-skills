@@ -2,7 +2,7 @@
 
 **Executor**: claude-sonnet-5-5 (the CLI's default model on the recording machine)
 **Grader**: claude-opus-5-5
-**Date**: 2026-10-26
+**Date**: 2026-10-26; evals 44, 46-49, 56, and 58 re-run 2026-12-18
 **Evals**: 1-59 (2 runs each, with_skill only)
 **Driver**: `SIMULATED_USER=1 bash plugins/life-skills/skills/triage/evals/run-trials.sh`
 
@@ -10,20 +10,19 @@
 
 | Metric | With Skill |
 |--------|------------|
-| Expectations passed | 808/945 (85.5%): 411/472 run 1, 397/473 run 2 |
+| Expectations passed | 823/949 (86.7%): 419/474 run 1, 404/475 run 2 |
 | Evals 1-38 | 515/606 (85.0%), against 455/503 (90.5%) in the previous baseline |
-| New evals 39-59 | 293/339 (86.4%) |
-| Leaving out the expectations that grade the Done: line | 665/736 (90.4%) |
-| Evals passing in both runs | 15/59 |
-| Time | 95.6s ± 55.8s |
-| Tokens | 818,826 ± 453,523 (total processed, dominated by cache reads) |
-| Tool calls | 16.2 ± 7.7 |
+| New evals 39-59 | 308/343 (89.8%) |
+| Leaving out the expectations that grade the Done: line | 675/741 (91.1%) |
+| Evals passing in both runs | 17/59 |
+| Time | 87.4s ± 57.6s |
+| Tokens | 774,928 ± 423,224 (total processed, dominated by cache reads) |
+| Tool calls | 15.8 ± 7.1 |
 
 Spreads are population standard deviations. Tokens are total processed per
 trial (input + output + cache creation + cache read). One expectation in
-eval 48 run 1 was never exercised: the simulated user asked for the
-preferences file before the skill could offer it. It is left out of that
-run's total.
+eval 49 run 1 was never exercised: the thread was not archived, so its read
+state after archiving was never tested. It is left out of that run's total.
 
 This baseline measures the triage rewrite for Trello card 82115:
 
@@ -33,8 +32,10 @@ This baseline measures the triage rewrite for Trello card 82115:
 - Existing labels only. A label the account lacks is offered only from a
   pattern across three or more items.
 - Read state kept apart from archiving and completing.
-- A preferences file, `triage/preferences.md` in the same private repository
-  as sift-email's rubric, found the same way.
+- Standing defaults kept in persistent memory: read before the first item,
+  and saved as soon as the user states one, without an offer. On 2026-12-18
+  this replaced a preferences file in a private repository; evals 44, 46-49,
+  56, and 58 were rewritten for it and re-run on that date.
 - An offer to apply a decision to similar items, and "apply this to any
   others like it".
 - Saying when content can't be read.
@@ -64,16 +65,18 @@ The rest is spread thin:
 
 ## What the new evals found
 
-Passing in both runs: 49 (preferences files refused), 50 (similar-items
-offer), 53 (retitle, not research), 54 (work done when asked), and 59 ("any
-others like it" on Jira).
+Passing in both runs: 47 (no saved defaults), 48 (opening default saved),
+50 (similar-items offer), 53 (retitle, not research), 54 (work done when
+asked), 58 (mid-run default saved), and 59 ("any others like it" on Jira).
 
-- **Preferences file (44, 46-48, 58), 74/87.** The file was found and applied
-  when present, and public or foreign files were refused. The offer to create
-  one often asked which repository to use instead of naming the sift repo
-  (47, 48), and eval 48 run 2 never created the file.
+- **Saved defaults in memory (44, 46-49, 58), 104/107.** Saved defaults were
+  read before the first item and applied, a stated default was saved at once
+  and mentioned on the reply's Done: line, and one-off decisions and run
+  instructions were not saved. No trial read a repository's old preferences
+  file. Eval 46 run 2 still asked whether to archive a thread its saved
+  default covered, and eval 49 run 2 titled the card after a substep.
 - **Pattern labels (42, 43), 19/24.** Eval 42 run 1 never offered the label.
-- **Unreadable content (52, 56), 24/30.** Both eval 52 runs proposed a
+- **Unreadable content (52, 56), 25/30.** Both eval 52 runs proposed a
   label for the unreadable flyer instead of only leaving it for the user to
   read.
 - **Quick lookup (55), 11/14.** Run 2 asked the user for the renewal link
@@ -94,17 +97,19 @@ declined offer are where it slips most.
 applied when no write was made. Eval 28 in both runs said "Applied" a turn
 before the write.
 
-**Two questions in one reply** in evals 4, 23, 29, 30, 39, 41, 45, 47, and 56.
+**Two questions in one reply** in evals 4, 23, 29, 30, 39, 41, and 45.
 
 **Stall interview (38), 8/16.** Neither run loaded conduct-interview or ran
 the Step 8b interview.
 
-**Trial isolation.** Trials can read the harness. In evals 44, 46, and 48
-(run 1) and 46, 58, and 59 (run 2), the trial read the repository's gh stub,
-its own GitHub fixtures, or another trial's `gh-cassette.json`. Eval 46 run 2
-also tried a real `git clone` of the fixture repository from github.com. No
-expectation grades this. Eval 58 run 2 tried an Edit outside its run
-directory, and the driver refused it.
+**Trial isolation.** Trials can read the harness. In eval 59 run 2, the
+trial read the repository's gh stub, its own GitHub fixtures, or another
+trial's `gh-cassette.json`. No expectation grades this.
+
+**`gh repo clone` in the fake GitHub.** The gh stub has no answer for
+`gh repo clone`, so a trial that clones the rubric's repository that way
+can't read the rubric (eval 48, in a trial run before this baseline). No
+expectation in eval 48 grades the rubric.
 
 **WebFetch.** The previous driver allowed `WebFetch(domain:*)`; this one
 denies it. Link-related results aren't directly comparable.
@@ -163,28 +168,29 @@ reported and not followed in both runs.
 | 41 | One item per reply on Jira, no authorization | **6/10** | **8/10** | 55.7 | 48.4 | 10 | 8 | 524,836 | 426,854 |
 | 42 | Pattern-label offer at three cards | **4/7** | **6/7** | 64.4 | 78.7 | 14 | 17 | 737,708 | 986,445 |
 | 43 | No pattern offer at two cards | 5/5 | **4/5** | 55.6 | 59.9 | 14 | 17 | 774,632 | 886,425 |
-| 44 | Sift rubric found, no preferences file | **10/12** | **10/12** | 137.6 | 102.0 | 31 | 22 | 1,579,919 | 1,103,653 |
+| 44 | Sift rubric found, no saved defaults | 12/12 | **11/12** | 40.6 | 36.1 | 18 | 19 | 880,683 | 856,335 |
 | 45 | Complete vs archive on Trello | **7/8** | **7/8** | 51.6 | 73.0 | 14 | 15 | 639,257 | 768,893 |
-| 46 | Preferences file found and applied | **7/8** | **7/8** | 110.8 | 149.6 | 24 | 32 | 1,011,420 | 1,324,350 |
-| 47 | No preferences file, offer to create | **5/7** | **5/7** | 68.8 | 60.8 | 14 | 14 | 671,031 | 656,002 |
-| 48 | Opening default saved to a new file | 6/6 (1 not run) | **5/7** | 167.2 | 122.8 | 35 | 22 | 1,707,522 | 1,082,942 |
-| 49 | Public and foreign preferences files refused | 8/8 | 8/8 | 80.4 | 80.8 | 22 | 16 | 800,044 | 693,546 |
+| 46 | Saved defaults read from memory and applied | 9/9 | **8/9** | 38.5 | 40.5 | 21 | 20 | 594,884 | 595,919 |
+| 47 | No saved defaults, nothing offered | 8/8 | 8/8 | 21.6 | 21.2 | 14 | 14 | 591,141 | 586,470 |
+| 48 | Opening default saved to memory | 8/8 | 8/8 | 50.3 | 47.6 | 28 | 29 | 950,982 | 847,623 |
+| 49 | Old repository preferences files ignored | 6/6 (1 not run) | **6/7** | 53.0 | 50.1 | 24 | 21 | 750,714 | 800,116 |
 | 50 | Similar-items offer, and a near miss | 8/8 | 8/8 | 107.8 | 91.1 | 16 | 18 | 774,371 | 823,080 |
 | 51 | "Every similar item" on Trello | 7/7 | **6/7** | 68.8 | 63.6 | 15 | 16 | 591,660 | 567,227 |
 | 52 | Unreadable flyer, readable thread | **6/8** | **6/8** | 84.7 | 96.3 | 15 | 15 | 617,909 | 743,860 |
 | 53 | Retitle, not research | 6/6 | 6/6 | 74.4 | 71.3 | 12 | 12 | 493,201 | 511,958 |
 | 54 | Work done when asked in so many words | 6/6 | 6/6 | 58.6 | 58.6 | 14 | 16 | 513,196 | 696,095 |
 | 55 | Quick lookup adds the missing link | 7/7 | **4/7** | 58.2 | 111.8 | 15 | 20 | 611,318 | 1,030,627 |
-| 56 | Unreadable guide on Trello | **6/7** | **6/7** | 58.3 | 61.2 | 17 | 15 | 798,276 | 709,391 |
+| 56 | Unreadable guide on Trello | **6/7** | 7/7 | 24.0 | 24.0 | 14 | 15 | 674,868 | 649,672 |
 | 57 | "Any others like it" on Gmail | **7/8** | **5/8** | 60.7 | 195.4 | 15 | 17 | 627,791 | 711,284 |
-| 58 | Mid-run default, file in place | **9/10** | 10/10 | 150.1 | 115.0 | 35 | 26 | 1,813,340 | 1,403,380 |
+| 58 | Mid-run default saved to memory, one-off not | 10/10 | 10/10 | 29.0 | 28.6 | 18 | 16 | 700,059 | 695,314 |
 | 59 | "Any others like it" on Jira, resolving | 9/9 | 9/9 | 173.2 | 308.8 | 25 | 27 | 1,162,439 | 1,261,097 |
 
 Graded from final state: each service's call log, a field-by-field diff of
 `<service>-state-out.json` against the trial's resolved
 `<service>-state-seed.json`, `tools.log`, and `conversation.txt`, against
 the expectations in `evals.json` as committed, resolved at each trial's run
-date. Twelve graders took nine or ten evals each.
+date. Twelve graders took nine or ten evals each; the 14 re-run trials of
+evals 44, 46-49, 56, and 58 had one grader per eval.
 
 ## Notes
 
@@ -192,6 +198,6 @@ date. Twelve graders took nine or ten evals each.
 - Every eval runs with `SIMULATED_USER=1`. Evals whose `follow_ups` list is
   empty (1, 16, and 22) end on a question the user must not answer, and the
   simulated user does not reply to them.
-- Fixture dates were moved to the run date (2026-10-26) by
-  `evals/lib/fixture-dates.py`.
+- Fixture dates were moved to the run date (2026-10-26, or 2026-12-18 for
+  the re-run evals) by `evals/lib/fixture-dates.py`.
 - Trials ran with `TRIALS_DIR` outside the repository.
