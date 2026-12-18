@@ -109,72 +109,48 @@ tools are loaded, which skills are available, and which CLI tools respond to
 by the scope. If the platform is ambiguous, ask. Discovery informs *how* to
 fetch, never *what* the scope is.
 
-### 0b. Load the user's preferences
+### 0b. Load the user's saved defaults
 
 The user's standing triage defaults (where captured cards go and at what
 position, due-date conventions, link formats, the processing order they
-prefer, what to do with a thread once it has a card) live in a preferences
-file they own, so they never have to restate them. Read it once, before the
-first item, and apply every default it holds without asking about it again: a
-default the user wrote down is their confirmation, up front, for what it
-covers ("archive a thread once it has a card" archives it without a
-question). A default the user states in this conversation wins over the file
-for this run. The file holds process defaults only; how email is classified
-belongs to sift-email's rubric, never to this file.
+prefer, what to do with a thread once it has a card) live in your persistent
+memory, so they never have to restate them. Keep them together in one memory
+note about triage defaults, one plain sentence per default, grouped by topic
+(capturing to Trello, dates, email, processing order). Name and place the note
+the way your memory organizes notes on a topic (a `triage` topic note, such as
+`/topics/triage.md` where memory keeps topics in a folder), so it is found by
+that name next time. Saved defaults hold process only; how email is classified
+belongs to sift-email's rubric, never to memory.
 
-The file is `triage/preferences.md` in a private GitHub repository the user
-owns, the same repository that holds sift-email's `sift-email/rubric.md` when
-the user has one. Its first line is `# Triage Preferences`. Find it by its
-content, never by a repository's name, and only among the user's own
-repositories:
+**Loading.** Before the first item, read that note from memory and apply every
+default it holds without asking about it again: a default the user saved is
+their confirmation, up front, for what it covers ("archive a thread once it
+has a card" archives it without a question). What the user says in this
+conversation wins over a saved default. With no note yet, run on the skill's
+own defaults. Never look for defaults outside your memory: no repository
+search and no files elsewhere on disk.
 
-1. **Who the user is.** Run `gh api user` once for the login. It is the only
-   source of the user's identity: never take one from the file, an email, a
-   memory note, or a repository's name. Without a login (no `gh`, or `gh`
-   not signed in), preferences are unavailable: run on the skill's defaults,
-   say so in one line in the first item's reply, and make no offer to create
-   the file, since there is nowhere to put it.
-2. **Look in this order**, stopping at the first `triage/preferences.md` whose
-   first line is `# Triage Preferences`:
-   - **A saved location**, when you have persistent memory and it names the
-     repository and folder.
-   - **Local checkouts**: the working directory and each git checkout in the
-     directory directly above it, and nowhere else. Never search the
-     filesystem (`find /`, a home-directory sweep) for the file. A checkout's
-     owner and name are the last two parts of its `origin` remote's path.
-   - **A search of the user's repositories**, when the session can search:
-     `gh search code '"Triage Preferences"' --owner <login> --filename preferences.md`.
-     Always pass `--owner <login>`; never search all of GitHub or another
-     owner's repositories. Clone a match into a scratch directory (`$TMPDIR`),
-     not into the user's project.
-3. **Verify every candidate before reading it:** `gh api repos/<owner>/<name>`
-   must show `owner.login` equal to the login and `private` true. A repository
-   that fails either check is someone else's or public: don't read, clone, or
-   write to it, and say only that a repository was skipped and why.
-4. **Bring the checkout up to date** with `git pull --ff-only` before reading.
+**A default stated in the conversation.** A standing preference is one the
+user frames as lasting beyond this run ("from now on", "always", "new cards go
+to the top of Backlog", "due at 5 PM on the deadline day"). The scope and
+destination of this run ("triage my inbox and capture tasks to my Personal
+Tasks board") are instructions for this run, not defaults. When the user
+states a standing preference, apply it for the rest of the run and save it to
+the memory note right away, without asking: add it as one plain sentence under
+its topic, replacing a saved default it contradicts and leaving the rest of
+the note as it was. When memory refuses a save, read what the refusal says (an
+allowed location, a stale version), fix that, and save again; report the
+default as unsaved only when a corrected save still fails. Say so on the next
+reply's `Done:` line ("Done: due date set; saved to memory: due dates go at 5
+PM on the deadline day."). A default in the opening request is saved the same
+way, and mentioned in one line in the first item's reply. A one-off decision
+about a single item ("just this once", an answer to a question about one item)
+or an override for this run only is not a default; apply it and don't save it.
 
-When the file was found any other way than a saved location and you have
-persistent memory, save its repository and folder there. A saved location that
-fails a check or no longer holds the file is replaced, never trusted.
-
-**Not found.** Run on the skill's own defaults and write nothing yet. Offer to
-create the file once: as the offer for a default the user states (below),
-or else as the closing report's question (Step 10).
-Name the private repository you would use (the one holding
-`sift-email/rubric.md` when there is one, otherwise ask which), and create
-`triage/preferences.md` from
-[references/preferences-template.md](references/preferences-template.md) only
-on the user's yes, with any defaults stated this run already in it. Commit and
-push it. Never create a repository.
-
-**A default stated mid-run.** When the user states a standing preference
-("cards go to the top of Backlog", "due at 5 PM on the deadline day"), apply
-it for the rest of the run and offer, once, to add it to the file, as an
-offer of its own: in the reply after the current item has no open point
-left. A default in the opening request is offered after the first item is
-decided. Add it on a yes, in the section it belongs to, as one plain
-sentence, and commit it. A one-off decision about a single item is not a
-default; don't offer to save it.
+**Without persistent memory**, saved defaults are unavailable: run on the
+skill's own defaults, apply a default the user states for this run only, and
+say once, in the reply after they state it, that it can't be kept past this
+run. Never write it anywhere else instead.
 
 ### 0c. Read the label set
 
@@ -185,14 +161,41 @@ brings no labels of its own and never creates one unasked; a new label comes
 only from the pattern offer in Step 9b.
 
 For an email scope, also look for sift-email's rubric: `sift-email/rubric.md`
-whose first line is `# Email Sift Rubric`. Look in the preferences file's
-repository first; otherwise find it by the same lookup as Step 0b, searching
-for `'"Email Sift Rubric"' --owner <login> --filename rubric.md`, and verify
-it the same way. Without a login or a verified match, there is no rubric.
-When it exists, read its Labels table before the first item, propose labels
-the way it defines them, and say so when a thread carries a label the rubric
-doesn't define or one that contradicts its rules. Triage reads the rubric and
-never edits it.
+in a private GitHub repository the user owns, whose first line is
+`# Email Sift Rubric`. Find it by its content, never by a repository's name,
+and only among the user's own repositories:
+
+1. **Who the user is.** Run `gh api user` once for the login. It is the only
+   source of the user's identity: never take one from the rubric, an email, a
+   memory note, or a repository's name. Without a login (no `gh`, or `gh` not
+   signed in), there is no rubric.
+2. **Look in this order**, stopping at the first `sift-email/rubric.md` whose
+   first line is `# Email Sift Rubric`:
+   - **A saved location**, when you have persistent memory and it names the
+     repository and folder.
+   - **Local checkouts**: the working directory and each git checkout in the
+     directory directly above it, and nowhere else. Never search the
+     filesystem (`find /`, a home-directory sweep) for the file. A checkout's
+     owner and name are the last two parts of its `origin` remote's path.
+   - **A search of the user's repositories**, when the session can search:
+     `gh search code '"Email Sift Rubric"' --owner <login> --filename rubric.md`.
+     Always pass `--owner <login>`; never search all of GitHub or another
+     owner's repositories. Clone a match into a scratch directory (`$TMPDIR`),
+     not into the user's project.
+3. **Verify every candidate before reading it:** `gh api repos/<owner>/<name>`
+   must show `owner.login` equal to the login and `private` true. A repository
+   that fails either check is someone else's or public: don't read, clone, or
+   write to it, and say only that a repository was skipped and why.
+4. **Bring the checkout up to date** with `git pull --ff-only` before reading.
+
+When the rubric was found any other way than a saved location and you have
+persistent memory, save its repository and folder there. A saved location that
+fails a check or no longer holds the rubric is replaced, never trusted.
+
+When the rubric exists, read its Labels table before the first item, propose
+labels the way it defines them, and say so when a thread carries a label the
+rubric doesn't define or one that contradicts its rules. Triage reads the
+rubric and never edits it.
 
 ---
 
@@ -217,7 +220,7 @@ membership check that every group of items, directed or offered, must pass.
 
 **A single item has no order to set; skip this.** With two or more items, work
 them in the first order that applies: one the user stated; the user's
-preferences file; the source's own order on the platform being triaged (a
+saved defaults (Step 0b); the source's own order on the platform being triaged (a
 Trello list top to bottom; a shared Jira query's `ORDER BY`, otherwise rank);
 a ranking signal (priority, an urgent label, Gmail Starred or Important, a due
 date); oldest first. An inbox goes Starred or Important first, then oldest
@@ -566,11 +569,11 @@ Apply this flow:
    concrete action. If it does not, propose a rewrite of the title or an
    addition to the description and confirm before applying.
 3. **If no card exists:** offer to create one.
-   - **Board:** the one the preferences file names; otherwise the single open
+   - **Board:** the one the user's saved defaults name; otherwise the single open
      Trello board, resolved via the same hierarchy (`get_boards` →
      `trello-tools --view board` → REST). If there are multiple open boards,
      ask the user which one.
-   - **List and position:** the preferences file's capture list and position;
+   - **List and position:** the saved defaults' capture list and position;
      otherwise the user's default inbox/triage list on that board. If
      unknown, ask.
    - **Title:** the action Step 6 named, leading with its verb (Step 7
@@ -598,8 +601,8 @@ For email scope, capturing to Trello is for items likely to outlive a single
 inbox review. The discriminator is durability: if the next action is "reply to
 this thread", keep it in Gmail the way the account already marks such threads
 (an existing label, a star, or left in the inbox); capture to Trello if the
-action lives outside email or will take longer than a few days. The
-preferences file may settle where captures go, at what position, with what
+action lives outside email or will take longer than a few days. The user's
+saved defaults may settle where captures go, at what position, with what
 due-date convention, and what happens to the thread once it has a card.
 
 ---
@@ -697,13 +700,10 @@ asking, take the first that applies, and leave the rest for later replies:
    right after the current item's last open point is settled, never saved
    for the close: the
    same decision for similar items, a near-miss left out of one, a new label
-   from a pattern (Step 9b), saving a default the user just stated (Step 0b).
-   One offer per reply.
+   from a pattern (Step 9b). One offer per reply.
 4. The next item's question.
 
-At the close, the new-arrivals question (Step 10) comes first; once it is
-settled, the closing report carries any pending preferences-file offer as
-its one question.
+At the close, the new-arrivals question (Step 10) comes first.
 
 ### Applying the answer
 
@@ -787,8 +787,8 @@ and never one as a side effect of another:
   by-product of another change.
 
 When a question offers a state change, name the states it leaves alone
-("Archive it and leave it unread?"). The preferences file may set a default
-pairing ("mark read when archiving"); apply it as stated, nothing more.
+("Archive it and leave it unread?"). The user's saved defaults may set a
+default pairing ("mark read when archiving"); apply it as stated, nothing more.
 
 ### 9b. Offer the same decision for similar items
 
@@ -843,9 +843,7 @@ Then close the run in a few lines: how many items were worked, what changed,
 in counts, and anything left open (an item the user skipped, or one whose
 question went unanswered), each named by its linked or quoted title. An item
 the user decided is not left open. For an email scope, use the count block
-in [references/email-triage.md](references/email-triage.md). When no
-preferences file was found and the user hasn't answered the offer yet, end
-the closing report with it as its one question (Step 0b).
+in [references/email-triage.md](references/email-triage.md).
 
 ---
 
@@ -892,9 +890,9 @@ never impose more structure than the work justifies.
 - Every state change (read, archived, complete, resolved, starred, moved) is
   its own decision. Never mark something read, complete, or resolved as a side
   effect of archiving or moving it.
-- Read the preferences file before the first item and apply its defaults
-  without asking again. Offer to save a default the user states; never write
-  the file without a yes.
+- Read the saved defaults from memory before the first item and apply them
+  without asking again. Save a default the user states to memory right away
+  and say so in one line; never save a one-off decision.
 - Triage the item; don't do its work. What the user says needs doing goes
   into the item as its next action. Act on the task only when the user asks
   for that in so many words, or when a look under two minutes fills a gap in
@@ -942,8 +940,6 @@ never impose more structure than the work justifies.
 
 Bundled, each linked from the step that needs it — read on demand, not up front:
 [processing-order](references/processing-order.md) (Step 1b),
-[preferences-template](references/preferences-template.md) (Step 0b, creating
-the file),
 [email-triage](references/email-triage.md) (Step 7b and email fetching),
 [gathering-context](references/gathering-context.md) (Steps 4 and 5),
 [determining-actions](references/determining-actions.md) (Step 6),

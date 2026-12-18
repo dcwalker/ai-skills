@@ -1,0 +1,10 @@
+{
+  "anchor_date": "2026-10-26",
+  "files": {
+    "/profile.md": {
+      "content": "---\nname: \"profile\"\ndescription: \"Who Pat is\"\n---\n\n- Name: Pat Example [stated]\n",
+      "version": "a1a1a1a1a1a1",
+      "updated": "2026-10-19T17:00:00Z"
+    }
+  }
+}

@@ -368,7 +368,7 @@ for name in ("settings.json", "settings.local.json"):
     except (OSError, ValueError):
         continue
     disabled.update({key: False for key in enabled})
-services = ("trello", "gmail", "atlassian", "slack", "calendar", "docs", "contacts", "messages")
+services = ("trello", "gmail", "atlassian", "slack", "calendar", "docs", "contacts", "messages", "memory")
 denied = [os.path.join(run_dir, name) for name in (
     "env.sh", "eval.json", "mcp-config.json", "mcp-config.resume.json",
     "events.jsonl", "stderr.txt", "metrics.json", "transcript.txt", "tools.log",
