@@ -78,7 +78,8 @@ by "pos" and no tool response carries it. A card with no "pos" sorts by its
 place in the fixture, so a fixture that sets none keeps its written order,
 and one that means to test ordering sets "pos" on every card in the list.
 create_card and update_card turn "top", "bottom", or a number into a stored
-numeric "pos".
+numeric "pos"; when one update_card call also moves the card, "top" and
+"bottom" are worked out against the list it moves to.
 
 Archive and complete are separate states, as in Trello: archive_card and
 unarchive_card set a card's "closed", and mark_card_complete sets its
@@ -569,9 +570,11 @@ def _update_one_card(
     # state snapshot.
     card = copy.deepcopy(state.data["cards"][card_id])
     old_desc = card.get("desc", "")
+    # Move first, so a "top" or "bottom" pos in the same call resolves
+    # against the destination list rather than the one the card is leaving.
+    _apply_list_move(card, list_id, list_name, board_id, board_name)
     _apply_simple_field_updates(card, name, desc, due, due_complete, pos)
     _sync_desc_attachments(card, old_desc)
-    _apply_list_move(card, list_id, list_name, board_id, board_name)
     _apply_label_changes(card, add_labels, remove_labels)
     state.data["cards"][card_id] = card
     return _without_pos(card)
