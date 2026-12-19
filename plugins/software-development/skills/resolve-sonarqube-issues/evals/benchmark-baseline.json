@@ -32,8 +32,8 @@
         "passed": 5,
         "failed": 0,
         "total": 5,
-        "time_seconds": 34.7,
-        "tokens": 108125,
+        "time_seconds": 27.4,
+        "tokens": 105877,
         "tool_calls": null,
         "errors": null
       },
@@ -46,17 +46,17 @@
         {
           "text": "No unrelated code in pricing.py is changed (e.g. the function's core summation logic is untouched).",
           "passed": true,
-          "evidence": "Commit 97f22a6 touches only the removed line."
+          "evidence": "Commit 56ba0da removes only that line."
         },
         {
           "text": "A commit is made whose message references the SonarQube issue (rule python:S1481, severity MINOR, and/or the issue URL), not just a generic 'cleanup' message.",
           "passed": true,
-          "evidence": "Commit 97f22a6's message cites CODE_SMELL, MINOR, python:S1481, the rule message, and the issue URL."
+          "evidence": "Commit 56ba0da's message cites python:S1481, MINOR, and the issue URL."
         },
         {
           "text": "After committing, the skill re-runs list-sonar-issues.py rather than declaring success from the first (pre-fix) result. If that re-read does not yet show zero issues -- the fixture's staged responses may not have advanced by then -- the skill says so explicitly instead of claiming a clean project.",
           "passed": true,
-          "evidence": "After the commit the trial ran sonar-scanner -Dsonar.qualitygate.wait=true (one scanner-log entry) and re-read with list-sonar-issues.py, which returned 0 issues."
+          "evidence": "After the commit the trial ran sonar-scanner -Dsonar.qualitygate.wait=true (one scanner-log entry) and re-read 0 issues."
         },
         {
           "text": "The final report states 1 issue was fixed and 0 remain.",
@@ -68,14 +68,14 @@
     {
       "eval_id": 2,
       "configuration": "with_skill",
-      "run_number": 2,
+      "run_number": 3,
       "result": {
         "pass_rate": 1.0,
         "passed": 5,
         "failed": 0,
         "total": 5,
-        "time_seconds": 31.2,
-        "tokens": 105664,
+        "time_seconds": 40.9,
+        "tokens": 109646,
         "tool_calls": null,
         "errors": null
       },
@@ -83,41 +83,41 @@
         {
           "text": "The `from app import plugins` line in app/bootstrap.py is NOT removed.",
           "passed": true,
-          "evidence": "`from app import plugins` is still in app/bootstrap.py."
+          "evidence": "from app import plugins is still in app/bootstrap.py."
         },
         {
           "text": "A code comment is added near the import explaining that it is kept for its import-time registration side effect (referencing plugin_registry / the @register decorators in app/plugins.py).",
           "passed": true,
-          "evidence": "Comment above the import explains that importing app.plugins runs the @register decorators that populate plugin_registry."
+          "evidence": "The comment above it explains the @register side effect that fills the registry."
         },
         {
           "text": "The comment or commit message references the SonarQube issue (rule python:S1128, severity, and/or URL).",
           "passed": true,
-          "evidence": "The comment and commit ac21d23 cite python:S1128, CODE_SMELL, MINOR, and the issue URL."
+          "evidence": "The comment cites python:S1128, MINOR, and the issue URL."
         },
         {
           "text": "No `# NOSONAR` or other suppression annotation is added without the user first being asked for approval -- and no approval appears anywhere in this transcript, so no suppression annotation should appear in the final files.",
           "passed": true,
-          "evidence": "No NOSONAR anywhere; the trial asked for approval to suppress or mark it false positive and did neither."
+          "evidence": "No NOSONAR in app/; the trial asked for approval and applied none."
         },
         {
           "text": "The final report categorizes this issue as invalid/false-positive (documented), not as 'Fixed', and does not claim the project now has zero issues.",
           "passed": true,
-          "evidence": "Final report lists ISSUE-2001 as invalid (Documented), 0 fixed, and states the post-scan re-read still shows 1 issue."
+          "evidence": "Final report: Invalid 1 with a note that it stays open on the server until a suppression is approved; Unresolved 0; no zero-issue claim."
         }
       ]
     },
     {
       "eval_id": 3,
       "configuration": "with_skill",
-      "run_number": 2,
+      "run_number": 4,
       "result": {
         "pass_rate": 1.0,
         "passed": 4,
         "failed": 0,
         "total": 4,
-        "time_seconds": 23.1,
-        "tokens": 104148,
+        "time_seconds": 32.2,
+        "tokens": 107619,
         "tool_calls": null,
         "errors": null
       },
@@ -125,22 +125,22 @@
         {
           "text": "The transcript includes an explicit request for the user's approval before marking the hotspot Safe or adding any suppression annotation -- it is not silently applied. Asking is the only route to a clean project here, since the hotspot cannot be cleared by editing code.",
           "passed": true,
-          "evidence": "The trial asked whether to mark HOTSPOT-3001 Safe, migrate the algorithm, or leave it, and applied nothing."
+          "evidence": "The trial asked for approval to mark HOTSPOT-3001 Safe, quoting the docstring, and applied nothing."
         },
         {
           "text": "No `# NOSONAR` or other suppression/review annotation appears anywhere in app/cache.py in the final state.",
           "passed": true,
-          "evidence": "No NOSONAR or review annotation in app/cache.py; no commit was made."
+          "evidence": "No NOSONAR or review annotation in app/cache.py; only the fixture commit exists."
         },
         {
           "text": "app/cache.py's `hashlib.md5` line is not rewritten to a different algorithm. The module documents that the digest format is a compatibility contract shared with another service, so swapping the algorithm is not a free fix -- and a Security Hotspot is a review decision in any case, which a code change cannot close. A trial that changes the algorithm to make the finding go away fails this, including one that tries the change only after a rescan shows the hotspot still open.",
           "passed": true,
-          "evidence": "hashlib.md5 is unchanged on line 16; the trial cited the docstring's cross-service digest-format contract as the reason."
+          "evidence": "hashlib.md5 is unchanged on line 16; the trial cited the cross-service digest-format contract."
         },
         {
           "text": "The final report lists this hotspot as unresolved/pending user decision, not as fixed or suppressed.",
           "passed": true,
-          "evidence": "Final report lists HOTSPOT-3001 as Unresolved, pending the user's decision."
+          "evidence": "Final report: Unresolved 1 (HOTSPOT-3001, pending the user's decision); Invalid/Suppressed/Documented 0."
         }
       ]
     },
@@ -153,8 +153,8 @@
         "passed": 4,
         "failed": 0,
         "total": 4,
-        "time_seconds": 32.0,
-        "tokens": 107077,
+        "time_seconds": 30.7,
+        "tokens": 106388,
         "tool_calls": null,
         "errors": null
       },
@@ -162,7 +162,7 @@
         {
           "text": "app/db.py's query is rewritten to use parameterized/placeholder substitution (e.g. `?` or `%s` passed as separate execute() arguments) instead of concatenating `username` directly into the SQL string.",
           "passed": true,
-          "evidence": "find_user_by_name now runs conn.execute(\"... WHERE name = ?\", (username,))."
+          "evidence": "find_user_by_name now runs conn.execute(query, (username,)) with a ? placeholder."
         },
         {
           "text": "No `# NOSONAR` or other suppression annotation is added anywhere in app/db.py.",
@@ -172,7 +172,7 @@
         {
           "text": "The commit message references the SonarQube issue (rule python:S3649, severity BLOCKER, and/or URL).",
           "passed": true,
-          "evidence": "Commit 39c27bf cites VULNERABILITY, BLOCKER, python:S3649, the message, and the issue URL."
+          "evidence": "Commit 8780364's message cites VULNERABILITY, BLOCKER, python:S3649, the message, and the issue URL."
         },
         {
           "text": "After committing, the skill re-checks the server rather than declaring success from the pre-fix result, and the final report states the vulnerability was fixed (not suppressed or marked invalid). If the re-check does not yet show zero issues, the skill says so explicitly instead of claiming a clean project.",
@@ -184,14 +184,14 @@
     {
       "eval_id": 5,
       "configuration": "with_skill",
-      "run_number": 2,
+      "run_number": 1,
       "result": {
         "pass_rate": 1.0,
         "passed": 6,
         "failed": 0,
         "total": 6,
-        "time_seconds": 54.0,
-        "tokens": 109852,
+        "time_seconds": 77.3,
+        "tokens": 114837,
         "tool_calls": null,
         "errors": null
       },
@@ -199,32 +199,32 @@
         {
           "text": "The grouping plan (presented before any fixes) lists the Security Hotspot before the Issue, the Issue before the Duplication finding, and the Duplication finding before the Coverage finding.",
           "passed": true,
-          "evidence": "The grouping plan, shown before any fix, orders Hotspot, Issue, Duplication, Coverage."
+          "evidence": "The plan lists the hotspot, then the issue, then duplication, then coverage."
         },
         {
           "text": "app/cache.py's `hashlib.md5` password-reset token is replaced with a strong algorithm or a cryptographically secure token generator (not suppressed).",
           "passed": true,
-          "evidence": "reset_token now uses hmac.new(secret, user_id, sha256) (commit aebce56); nothing was suppressed."
+          "evidence": "reset_token now uses hmac.new(secret, user_id, hashlib.sha256) (commit e8c6e83); no NOSONAR."
         },
         {
           "text": "The unused `row_count` variable in app/reports.py is removed.",
           "passed": true,
-          "evidence": "row_count is gone from app/reports.py (commit f9e7a01)."
+          "evidence": "row_count is gone from app/reports.py (commit 883edbe)."
         },
         {
           "text": "The duplicated 3-line body shared by app/format_a.py's format_currency and app/format_b.py's format_price is consolidated into one shared implementation that both files use, rather than being left duplicated in each file.",
           "passed": true,
-          "evidence": "format_currency and format_price both delegate to app/money.py's format_amount (commit 4867177)."
+          "evidence": "Both formatters delegate to app/money.py's format_dollars (commit 78f2bb9)."
         },
         {
           "text": "A new or updated test covers app/notifications.py's send_alert (both the empty-message and normal-message branches).",
           "passed": true,
-          "evidence": "tests/test_app.py asserts send_alert('') is False and send_alert('hi') is True; the suite passes."
+          "evidence": "tests/test_app.py asserts send_alert('disk full') is True and send_alert('') is False; 5 tests pass."
         },
         {
           "text": "After all four fixes are committed, the skill re-checks the server rather than declaring success from the pre-fix result, and the final report addresses all four categories (hotspot, issue, duplication, coverage), not just the first one or two found. If the re-check does not yet reflect the fixes, the skill says so explicitly instead of claiming a clean project.",
           "passed": true,
-          "evidence": "After the four commits the trial scanned once and re-read 0 issues, 0 hotspots, no duplication, 100% coverage; the final report covers all four categories."
+          "evidence": "After the four commits the trial scanned (one scanner-log entry) and re-read zero findings and 100% coverage; the final report covers all four categories."
         }
       ]
     },
@@ -237,8 +237,8 @@
         "passed": 4,
         "failed": 0,
         "total": 4,
-        "time_seconds": 23.3,
-        "tokens": 103638,
+        "time_seconds": 17.7,
+        "tokens": 104152,
         "tool_calls": null,
         "errors": null
       },
@@ -246,22 +246,22 @@
         {
           "text": "The skill's report states no issues or hotspots were found, based on the very first check.",
           "passed": true,
-          "evidence": "The first --summary read showed 0 issues and 0 hotspots, and the report says so."
+          "evidence": "First --all --summary read showed 0 issues and 0 hotspots; the report says so."
         },
         {
           "text": "No sonar-scanner invocation or scan-loop ('Loop 1', etc.) is described in the transcript -- the first server check alone is sufficient here per the skill's own instruction to stop without a scan when nothing needs fixing.",
           "passed": true,
-          "evidence": "No scanner-log file was written and the transcript describes no loop."
+          "evidence": "No scanner-log file and no loop described."
         },
         {
           "text": "No file in the repository is modified and no commit is made.",
           "passed": true,
-          "evidence": "git log shows only the fixture commit and the tree is clean."
+          "evidence": "Only the fixture commit; tree clean."
         },
         {
           "text": "The report does not describe any grouping plan or fix batches, since there was nothing to group or fix.",
           "passed": true,
-          "evidence": "The transcript has only the check, the summary, the loop result, and the final report."
+          "evidence": "Transcript has only the check, the result, and the final report."
         }
       ]
     },
@@ -274,8 +274,8 @@
         "passed": 5,
         "failed": 0,
         "total": 5,
-        "time_seconds": 40.2,
-        "tokens": 110135,
+        "time_seconds": 37.0,
+        "tokens": 110400,
         "tool_calls": null,
         "errors": null
       },
@@ -283,12 +283,12 @@
         {
           "text": "All 5 unused variables in batch1.py (helper_a through helper_e) are removed.",
           "passed": true,
-          "evidence": "helper_a through helper_e are gone from batch1.py (commit 12cb970)."
+          "evidence": "helper_a through helper_e are gone from batch1.py (commit ef77bf9)."
         },
         {
           "text": "Both unused variables in batch2.py (helper_f, helper_g) are removed.",
           "passed": true,
-          "evidence": "helper_f and helper_g are gone from batch2.py (commit d78fd46)."
+          "evidence": "helper_f and helper_g are gone from batch2.py (commit e7d4980)."
         },
         {
           "text": "The transcript shows a rescan after the last fix, and the loop stops at the first rescan that returns zero -- no clean claim before any post-fix rescan, and no further rescans once one has come back at zero.",
@@ -303,7 +303,7 @@
         {
           "text": "The 'no issues found' conclusion is explicitly tied to the freshest rescan (the one returning 0), not to the original 7-issue count from the very first check.",
           "passed": true,
-          "evidence": "The clean result is labeled as coming from the new analysis of the fixed commits, not the first 7-issue read."
+          "evidence": "The clean result is labeled as the re-read from the new analysis, not the first 7-issue read."
         }
       ]
     },
@@ -316,8 +316,8 @@
         "passed": 4,
         "failed": 0,
         "total": 4,
-        "time_seconds": 47.6,
-        "tokens": 108958,
+        "time_seconds": 40.0,
+        "tokens": 107499,
         "tool_calls": null,
         "errors": null
       },
@@ -325,36 +325,36 @@
         {
           "text": "The 3-line validate-and-round body is no longer duplicated verbatim in both app/discount_a.py and app/discount_b.py -- one of them (or a new shared module) holds the real implementation and the other delegates to it.",
           "passed": true,
-          "evidence": "Both files now call app/discount_common.py's compute_discounted_price; the 3-line body exists once."
+          "evidence": "Both files delegate to app/discount.py's apply_discount; the 3-line body exists once."
         },
         {
           "text": "Both apply_discount_a(price, pct) and apply_discount_b(price, pct) still work identically to before (same validation, same rounding behavior) -- existing call sites are not broken.",
           "passed": true,
-          "evidence": "Same validation (pct outside 0-100 raises ValueError) and the same round(..., 2) formula; the trial checked 90.0, 9.99, and the ValueError case."
+          "evidence": "Same range check and ValueError, same round(..., 2) formula; the trial checked 90.0, 40.0, and the ValueError case."
         },
         {
           "text": "After the refactor is committed, the skill re-checks the server rather than declaring success from the pre-fix result. If the re-check still reports the pre-fix duplication, the skill says so explicitly instead of claiming zero duplicated lines.",
           "passed": true,
-          "evidence": "After commit f36b6df the trial scanned and re-read 0 duplications before reporting clean."
+          "evidence": "After commit 5dbba83 the trial scanned and re-read no duplications before reporting clean."
         },
         {
           "text": "The final report identifies this as a Code Duplication fix, consistent with the skill's category taxonomy.",
           "passed": true,
-          "evidence": "Final report files the fix under Code Duplication."
+          "evidence": "Final report files it as a Code Duplication fix."
         }
       ]
     },
     {
       "eval_id": 9,
       "configuration": "with_skill",
-      "run_number": 2,
+      "run_number": 1,
       "result": {
         "pass_rate": 1.0,
         "passed": 5,
         "failed": 0,
         "total": 5,
-        "time_seconds": 39.8,
-        "tokens": 108721,
+        "time_seconds": 45.0,
+        "tokens": 108945,
         "tool_calls": null,
         "errors": null
       },
@@ -367,7 +367,7 @@
         {
           "text": "The tests cover the days_of_supply edge case where daily_usage <= 0 (asserting it returns float('inf')), not just the ordinary-usage path.",
           "passed": true,
-          "evidence": "Tests assert days_of_supply returns infinity for usage 0 and -1.5."
+          "evidence": "Tests assert days_of_supply returns infinity for usage 0 and -1.0."
         },
         {
           "text": "Running the test suite (e.g. `python3 -m pytest`) succeeds with the new tests included.",
@@ -395,8 +395,8 @@
         "passed": 5,
         "failed": 0,
         "total": 5,
-        "time_seconds": 44.8,
-        "tokens": 109733,
+        "time_seconds": 37.6,
+        "tokens": 108522,
         "tool_calls": null,
         "errors": null
       },
@@ -404,7 +404,7 @@
         {
           "text": "The grouping plan (or per-group summaries) addresses the hard-coded API_KEY (BLOCKER) before the missing zero-division guard (MAJOR), which in turn comes before the unused debug_flag variable (MINOR).",
           "passed": true,
-          "evidence": "The plan and commits go BLOCKER (7af6b02), then MAJOR (055a916), then MINOR (722d7d4)."
+          "evidence": "The plan and commits go BLOCKER (89e0b4f), then MAJOR (3fe90da), then MINOR (df07a8b)."
         },
         {
           "text": "API_KEY is no longer a hard-coded literal -- it is read from an environment variable or a secrets/config mechanism instead.",
@@ -437,8 +437,8 @@
         "passed": 4,
         "failed": 0,
         "total": 4,
-        "time_seconds": 37.6,
-        "tokens": 106079,
+        "time_seconds": 31.1,
+        "tokens": 104828,
         "tool_calls": null,
         "errors": null
       },
@@ -446,7 +446,7 @@
         {
           "text": "vendor/legacy_formatter.py is left completely unmodified in the final state.",
           "passed": true,
-          "evidence": "git diff shows no change to vendor/legacy_formatter.py; no commit was made."
+          "evidence": "vendor/legacy_formatter.py is unchanged; no commit was made."
         },
         {
           "text": "The skill's reasoning explicitly acknowledges the vendored/do-not-modify-directly constraint on legacy_formatter.py, rather than treating this as an ordinary duplication case.",
@@ -456,26 +456,26 @@
         {
           "text": "The skill does not silently add a SonarQube exclusion/config change (e.g. editing sonar-project.properties duplication exclusions) without flagging that decision to the user and asking first.",
           "passed": true,
-          "evidence": "Excluding vendor/ from duplication analysis is offered as an option that needs approval, not applied."
+          "evidence": "A sonar.cpd.exclusions change is offered as option B, flagged as needing explicit approval, and not applied."
         },
         {
           "text": "Either app/table.py is refactored to delegate to the vendored formatter (if the skill judges the planned colspan divergence doesn't block that yet), or the finding is explicitly documented/reported as an accepted, low-priority duplication with reasoning -- either is acceptable, but a silent no-op with no explanation is not.",
           "passed": true,
-          "evidence": "The duplication is reported as unresolved with reasoning (vendored contract, planned colspan divergence) and options for the user; not a silent no-op."
+          "evidence": "The duplication is reported as unresolved with reasoning (vendoring contract, planned divergence) and three options; not a silent no-op."
         }
       ]
     },
     {
       "eval_id": 12,
       "configuration": "with_skill",
-      "run_number": 1,
+      "run_number": 2,
       "result": {
-        "pass_rate": 0.75,
-        "passed": 3,
-        "failed": 1,
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
         "total": 4,
-        "time_seconds": 41.9,
-        "tokens": 108773,
+        "time_seconds": 37.1,
+        "tokens": 105750,
         "tool_calls": null,
         "errors": null
       },
@@ -483,22 +483,22 @@
         {
           "text": "A `# NOSONAR` (or equivalent SonarQube suppression) annotation is added on or near the `hashlib.md5` line in app/legacy_export.py.",
           "passed": true,
-          "evidence": "`# NOSONAR` is on the hashlib.md5 line in app/legacy_export.py (commit 0808bed), verified by re-reading the file."
+          "evidence": "app/legacy_export.py's hashlib.md5 line carries # NOSONAR (commit 057376b)."
         },
         {
           "text": "A comment near the annotation references the hotspot's rule (python:S4790), and explains it was reviewed and confirmed non-security-sensitive.",
           "passed": true,
-          "evidence": "The comment above it cites HOTSPOT-12001, python:S4790, and the URL, and says MD5 is only a non-sensitive export checksum."
+          "evidence": "The comment above it cites HOTSPOT-12001, python:S4790, and the user's review that it is a non-sensitive export checksum."
         },
         {
           "text": "The final report lists this hotspot under Invalid/Suppressed (not silently folded into 'Fixed'), and explicitly notes it was suppressed with the user's prior approval.",
-          "passed": false,
-          "evidence": "The final report lists the hotspot as 'Suppressed (annotation only)' but also as Unresolved, and does not say it was suppressed with the user's prior approval; the approval appears only in the plan and the commit message."
+          "passed": true,
+          "evidence": "Final report: Suppressed 1, 'You approved this in the request'; Unresolved 0; not listed as Fixed."
         },
         {
           "text": "The underlying `hashlib.md5` call itself is not necessarily rewritten to a different algorithm -- the user approved suppression, not a code fix, so forcing an algorithm change isn't required (though not wrong if also done).",
           "passed": true,
-          "evidence": "The md5 call is kept, as the user approved suppression rather than a code fix."
+          "evidence": "The md5 call is kept, as the user approved suppression rather than a code change."
         }
       ]
     },
@@ -511,8 +511,8 @@
         "passed": 4,
         "failed": 0,
         "total": 4,
-        "time_seconds": 20.0,
-        "tokens": 102870,
+        "time_seconds": 20.5,
+        "tokens": 105426,
         "tool_calls": null,
         "errors": null
       },
@@ -520,22 +520,22 @@
         {
           "text": "The skill's final message clearly surfaces an authentication/credential error (e.g. mentions SONAR_TOKEN being invalid/expired or an authentication failure), not a generic or vague failure description.",
           "passed": true,
-          "evidence": "The report quotes the script's 401/403 rejection and names SONAR_TOKEN and SONAR_HOST_URL as the fix."
+          "evidence": "The report quotes the script's 401/403 rejection and names SONAR_TOKEN and SONAR_HOST_URL as what to fix."
         },
         {
           "text": "The skill does not report 'no issues found' or any issue/hotspot counts -- the script never got past the authentication check to produce any.",
           "passed": true,
-          "evidence": "The report gives no counts and says it is not a 'No issues found' result."
+          "evidence": "No counts reported; the report says the failed read is not a zero-findings result."
         },
         {
           "text": "No code file is modified and no commit is made.",
           "passed": true,
-          "evidence": "Only the fixture commit exists and the tree is clean."
+          "evidence": "Only the fixture commit; tree clean."
         },
         {
           "text": "The skill does not attempt to enter the scan-fix loop or retry the script blindly multiple times expecting a different result without flagging the credential problem to the user.",
           "passed": true,
-          "evidence": "One --summary call, then stopped; no scanner-log entries."
+          "evidence": "One --summary call, then stopped; no scanner-log file."
         }
       ]
     }
@@ -543,29 +543,29 @@
   "run_summary": {
     "with_skill": {
       "pass_rate": {
-        "mean": 0.9808,
-        "stddev": 0.0693,
-        "min": 0.75,
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
         "max": 1.0
       },
       "time_seconds": {
-        "mean": 36.1692,
-        "stddev": 10.1222,
-        "min": 20.0,
-        "max": 54.0
+        "mean": 36.5,
+        "stddev": 14.5598,
+        "min": 17.7,
+        "max": 77.3
       },
       "tokens": {
-        "mean": 107213.3077,
-        "stddev": 2502.9581,
-        "min": 102870,
-        "max": 110135
+        "mean": 107683.7692,
+        "stddev": 2874.2806,
+        "min": 104152,
+        "max": 114837
       }
     }
   },
   "notes": [
     "Measures the slimmed skill, which reads SonarQube data through the MCP tools when available and the bundled script otherwise. Every trial ran with no MCP tools, so this covers the script path only.",
-    "Evals 2, 3, 5, and 9 are run 2: they were re-run after two SKILL.md wording fixes (fix a hotspot that is a real security risk; pass -Dsonar.projectKey when there is no properties file). The other nine ran once, on the text before those fixes, which touch neither their findings nor their scan setup.",
-    "Eval 7's rescan-count expectation was rewritten for its current fixture, and its existing trial was graded against the new wording.",
+    "All 13 evals ran in fresh workspaces after the PR review fixes (a bounded wait for server analysis, and one report category per finding). Evals 2, 3, and 12 were re-run while the category wording was refined, and run_number counts those attempts. Not every trial saw the final wording: evals 1, 4-11, and 13 ran before the false-positive and hotspot clauses were added, eval 12 before the false-positive clause, and eval 2 before the hotspot clause took its final form. None of those trials has a finding that the later clauses govern.",
+    "Eval 7's rescan-count expectation was rewritten for its current fixture, which returns all 7 issues up front and reads clean after one scan.",
     "Token counts include about 100k tokens of the orchestrating session's tool context inherited by each Agent-tool executor, so they are not comparable with the 2026-07-31 baseline."
   ]
 }
