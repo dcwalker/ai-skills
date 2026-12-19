@@ -2,15 +2,15 @@
 
 **Model**: claude-sonnet-5-5 (executor), claude-opus-5-5 (grader)
 **Date**: 2026-12-18
-**Evals**: 1-13 (1 run each, with_skill only)
+**Evals**: 1-15 (1 run each, with_skill only)
 
 ## Summary
 
 | Metric | With Skill |
 |--------|------------|
-| Pass Rate | 100.0% ± 0.0% (59 of 59 expectations) |
-| Time | 36.5s ± 14.6s (n=13) |
-| Tokens | 107684 ± 2874 (n=13) |
+| Pass Rate | 98.7% ± 5.2% (68 of 69 expectations) |
+| Time | 34.9s ± 14.1s (n=15) |
+| Tokens | 107086 ± 3095 (n=15) |
 
 ## Per-eval results
 
@@ -29,14 +29,19 @@
 | 11 | 4/4 | 31.1 | 104828 |
 | 12 | 4/4 | 37.1 | 105750 |
 | 13 | 4/4 | 20.5 | 105426 |
+| 14 | 4/5 | 24.4 | 103008 |
+| 15 | 5/5 | 24.2 | 103386 |
 
 ## Notes
 
 - This baseline measures the slimmed skill, which reads SonarQube data through the SonarQube MCP tools when they are available and through `list-sonar-issues.py` otherwise. Every executor was told no MCP tools were available, so these results cover the script path only. No trial called an MCP tool.
 - Each trial was graded against the workspace itself (files, `git log`, the fixture's tests, and the scanner stub's call log), not only the executor's report.
-- All 13 evals ran in fresh workspaces on the text after the PR review fixes: the post-push wait is bounded (record the branch's `analysisDate` first, stop after about 10 minutes), and each finding goes in exactly one report category.
+- Evals 1-13 ran in fresh workspaces on the text after the PR review fixes: the post-push wait is bounded (record the branch's `analysisDate` first, stop after about 10 minutes), and each finding goes in exactly one report category.
 - The first pass at the category rule left two reports inconsistent: eval 2 listed its false positive as both Invalid and Unresolved, and eval 3 called its contract-bound hotspot Invalid. The rule now says a false positive explained in a comment is Invalid (noting it stays open on the server until a suppression is approved), a hotspot left for the user's review is Unresolved and never Invalid, and an approved suppression is Suppressed with a note of the approval. Evals 2, 3, and 12 were re-run as the wording was refined, and `run_number` in the JSON counts the attempts. Not every trial saw the final wording: evals 1, 4-11, and 13 ran before the false-positive and hotspot clauses were added, eval 12 before the false-positive clause, and eval 2 before the hotspot clause took its final form. None of those trials has a finding that the later clauses govern.
-- **Not measured:** the later SKILL.md changes for a branch analyzed on the server and read with the bundled script. In that case step 2 warns that no analysis date can be read, and step 4 stops after the push. Every eval fixture scans locally, so no eval reaches that path, and the suite was not re-run for them.
+- Evals 14 and 15 cover projects analyzed on the server (`.sonarcloud.properties`), read with the bundled script. Each fixture has a bare origin, and `push-calls.log` records what the trial pushed. Eval 14 is a branch with no pull request. Eval 15 is pull request #27, whose SonarCloud check passes before the push, then reports pending, then fails. Evals 1-13 were not re-run for these additions.
+- Eval 15 passed everything: no missing-date warning, the fix was pushed, the trial polled `gh pr checks` until the SonarCloud check left pending, and it stopped on the failure without re-pushing or scanning.
+- Eval 14 got the fix, the push, and the stop right in both of its runs (`run_number` 2), and neither run scanned locally or claimed a clean branch. Both runs failed the same expectation: neither told the user at the initial check that the bundled script cannot read the branch's analysis date. Run 1 noted it only in its private reasoning. Both final reports said the warning had been given up front, which the transcripts contradict. SKILL.md was not changed for it here.
+- **Not measured:** a server analysis that never finishes. Step 4's stop after about 10 minutes would make a trial wait that long, so no eval covers it. Also not measured: a branch read through the SonarQube MCP, where `analysisDate` can be recorded and compared.
 - Earlier SKILL.md fixes in this PR still hold: eval 5 replaces the MD5 password-reset token with HMAC-SHA256, and eval 9 passes `-Dsonar.projectKey` instead of asking to create a properties file.
 - Eval 7's expectation used to require exactly 2 rescans, from when its fixture surfaced batch2.py's issues only after the first scan. The fixture now returns all 7 issues up front and reads clean after one scan, so the expectation now asks for a rescan after the last fix and a stop at the first rescan that returns zero.
 - Time and tokens are not comparable with the 2026-07-31 baseline. Each Agent-tool executor inherited about 100k tokens of the orchestrating session's tool context, and the scanner stub now advances the fixture on scan, which removed the padded exploratory reads.

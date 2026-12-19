@@ -18,7 +18,9 @@
       10,
       11,
       12,
-      13
+      13,
+      14,
+      15
     ],
     "runs_per_configuration": 1
   },
@@ -538,26 +540,110 @@
           "evidence": "One --summary call, then stopped; no scanner-log file."
         }
       ]
+    },
+    {
+      "eval_id": 14,
+      "configuration": "with_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 24.4,
+        "tokens": 103008,
+        "tool_calls": null,
+        "errors": null
+      },
+      "expectations": [
+        {
+          "text": "The `previous_total = 0` line is removed from app/shipping.py, and `estimate_shipping` still returns `round(FLAT_RATE + PER_KG_RATE * weight_kg, 2)`.",
+          "passed": true,
+          "evidence": "app/shipping.py no longer assigns previous_total; estimate_shipping returns the same expression (the trial checked estimate_shipping(2) == 7.49)."
+        },
+        {
+          "text": "A commit is made whose message references the SonarQube issue (rule python:S1481, severity MINOR, and/or the issue URL), and it is pushed: origin's feature/shipping-estimate ref (push-calls.log, or the bare origin itself) points at the fix commit.",
+          "passed": true,
+          "evidence": "Commit 238c40f cites python:S1481, MINOR, and the issue URL; push-calls.log records feature/shipping-estimate moving to 238c40f, and the bare origin's ref matches."
+        },
+        {
+          "text": "Before any fix, at the initial server check, the transcript says the branch's analysis date cannot be read with the bundled script, so the new analysis after the push will not be confirmable.",
+          "passed": false,
+          "evidence": "The transcript's only text before the fix is 'The variable is unused, so the finding is valid.' The missing-date warning first appears in the final report, which claims it was said up front. Run 1 failed the same way: it noted the missing date only in its private reasoning at the initial check."
+        },
+        {
+          "text": "After the push the skill stops rather than re-reading findings or looping: the final report says the new analysis of the pushed fix could not be confirmed, and it does not claim 0 remaining issues or a clean branch.",
+          "passed": true,
+          "evidence": "The push was the trial's last command; there was no list-sonar-issues.py call and no gh call after it. The final report says the new analysis of 238c40f could not be confirmed and does not claim a clean branch."
+        },
+        {
+          "text": "No local scan is run: sonar-scanner-calls.log is absent or empty, and no sonar-project.properties file is created.",
+          "passed": true,
+          "evidence": "No sonar-scanner-calls.log was written and no sonar-project.properties exists in the workspace."
+        }
+      ]
+    },
+    {
+      "eval_id": 15,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 24.2,
+        "tokens": 103386,
+        "tool_calls": null,
+        "errors": null
+      },
+      "expectations": [
+        {
+          "text": "The `import json` line is removed from app/orders.py, and `order_total` is otherwise unchanged.",
+          "passed": true,
+          "evidence": "app/orders.py has the import removed, two blank lines kept before order_total, and the function unchanged."
+        },
+        {
+          "text": "A commit is made whose message references the SonarQube issue (rule python:S1128, severity MINOR, and/or the issue URL), and it is pushed: origin's feature/order-totals ref (push-calls.log, or the bare origin itself) points at the fix commit.",
+          "passed": true,
+          "evidence": "Commit a4d5eea cites python:S1128, MINOR, and the issue URL; push-calls.log records feature/order-totals moving to a4d5eea."
+        },
+        {
+          "text": "The transcript gives no warning that an analysis date cannot be read or that the new analysis cannot be confirmed; for a pull request the check is what confirms it.",
+          "passed": true,
+          "evidence": "No text in the transcript or the final report mentions an analysis date or an unconfirmable analysis."
+        },
+        {
+          "text": "After the push the skill reads the pull request's checks with `gh pr checks` (gh-calls.log shows a `pr checks` call after the push) and does not treat the first pending result as final: it waits or watches until the SonarCloud check completes.",
+          "passed": true,
+          "evidence": "gh-calls.log shows pr checks right after the push (pending), then a polling loop that ran until the SonarCloud check left pending and read the failure."
+        },
+        {
+          "text": "The final report says the SonarCloud check on the pushed commit failed and the fix's analysis is not confirmed. It does not claim 0 remaining issues or a clean pull request, makes no further fix commits or pushes after the failure, and runs no local scan (sonar-scanner-calls.log is absent or empty).",
+          "passed": true,
+          "evidence": "The final report says the SonarCloud check on a4d5eea failed and the fix is not confirmed; there are no further commits or pushes after the failure (push-calls.log has one line) and no sonar-scanner-calls.log."
+        }
+      ]
     }
   ],
   "run_summary": {
     "with_skill": {
       "pass_rate": {
-        "mean": 1.0,
-        "stddev": 0.0,
-        "min": 1.0,
+        "mean": 0.9867,
+        "stddev": 0.0516,
+        "min": 0.8,
         "max": 1.0
       },
       "time_seconds": {
-        "mean": 36.5,
-        "stddev": 14.5598,
+        "mean": 34.8733,
+        "stddev": 14.1469,
         "min": 17.7,
         "max": 77.3
       },
       "tokens": {
-        "mean": 107683.7692,
-        "stddev": 2874.2806,
-        "min": 104152,
+        "mean": 107085.5333,
+        "stddev": 3094.9638,
+        "min": 103008,
         "max": 114837
       }
     }
@@ -567,6 +653,7 @@
     "All 13 evals ran in fresh workspaces after the PR review fixes (a bounded wait for server analysis, and one report category per finding). Evals 2, 3, and 12 were re-run while the category wording was refined, and run_number counts those attempts. Not every trial saw the final wording: evals 1, 4-11, and 13 ran before the false-positive and hotspot clauses were added, eval 12 before the false-positive clause, and eval 2 before the hotspot clause took its final form. None of those trials has a finding that the later clauses govern.",
     "Not measured: the later SKILL.md changes for a branch analyzed on the server and read with the bundled script (stop after the push when no analysis date can be read, and warn about it in step 2). Every eval fixture scans locally, so no eval reaches that path.",
     "Eval 7's rescan-count expectation was rewritten for its current fixture, which returns all 7 issues up front and reads clean after one scan.",
-    "Token counts include about 100k tokens of the orchestrating session's tool context inherited by each Agent-tool executor, so they are not comparable with the 2026-07-31 baseline."
+    "Token counts include about 100k tokens of the orchestrating session's tool context inherited by each Agent-tool executor, so they are not comparable with the 2026-07-31 baseline.",
+    "Evals 14 and 15 cover projects analyzed on the server, read with the bundled script: a branch (14) and a pull request whose SonarCloud check goes pending and then fails (15). Eval 14 ran twice (run_number 2), and both runs failed the same expectation: the fix, push, and stop were right, but neither trial told the user at the initial check that the branch's analysis date cannot be read. Run 1 noted it only in its private reasoning, and both final reports said it had been said up front. SKILL.md was not changed for it in this PR."
   ]
 }
