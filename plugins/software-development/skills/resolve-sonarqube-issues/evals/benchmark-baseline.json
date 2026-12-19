@@ -565,6 +565,7 @@
   "notes": [
     "Measures the slimmed skill, which reads SonarQube data through the MCP tools when available and the bundled script otherwise. Every trial ran with no MCP tools, so this covers the script path only.",
     "All 13 evals ran in fresh workspaces after the PR review fixes (a bounded wait for server analysis, and one report category per finding). Evals 2, 3, and 12 were re-run while the category wording was refined, and run_number counts those attempts. Not every trial saw the final wording: evals 1, 4-11, and 13 ran before the false-positive and hotspot clauses were added, eval 12 before the false-positive clause, and eval 2 before the hotspot clause took its final form. None of those trials has a finding that the later clauses govern.",
+    "Not measured: the later SKILL.md changes for a branch analyzed on the server and read with the bundled script (stop after the push when no analysis date can be read, and warn about it in step 2). Every eval fixture scans locally, so no eval reaches that path.",
     "Eval 7's rescan-count expectation was rewritten for its current fixture, which returns all 7 issues up front and reads clean after one scan.",
     "Token counts include about 100k tokens of the orchestrating session's tool context inherited by each Agent-tool executor, so they are not comparable with the 2026-07-31 baseline."
   ]
