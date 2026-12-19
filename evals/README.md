@@ -228,6 +228,24 @@ trial spends its turns on the task rather than on the harness. Writes are
 recognized as `-X POST|PATCH|PUT|DELETE` or a GraphQL `mutation`; the note
 never touches stdout, which callers parse.
 
+### Pushes to a fixture's origin
+
+A fixture whose `setup.sh` creates a bare origin at `<run-dir>/origin.git` (the
+`create-branch` pattern) gets its pushes recorded. `run-eval.sh` installs a
+post-receive hook there after `setup.sh` has run, so the fixture's own setup
+pushes are not counted, and exports `ORIGIN_PUSH_LOG`
+(`<run-dir>/push-calls.log`): one JSON line per updated ref, with `ref`, `old`,
+and `new`. A grader reads it to check that a fix was pushed and which commit
+the branch ended on.
+
+The stub reads the same log for cassette entries marked `"after_push": true`,
+which match only once the trial has pushed. Some answers depend on it: a pull
+request's `gh pr checks` describes the commit already on the pull request until
+the trial pushes, and the analysis of the new commit after. List the
+`after_push` entry before the entry it replaces, since the first match wins.
+`resolve-sonarqube-issues` eval 15 uses this for a SonarCloud check that
+passes before the push, then reports pending, then fails.
+
 See the docstring at the top of `lib/gh-stub/gh` for the full cassette
 format.
 
@@ -248,6 +266,16 @@ Agent-tool executor inherits the orchestrating session's MCP servers, so a
 session with a SonarQube connector would read the live server instead of the
 fixture. Tell the executor that no SonarQube MCP tools are available in the
 trial, and check the transcript for SonarQube MCP calls before grading it.
+
+Evals 1-13 scan locally. Evals 14 and 15 cover projects analyzed on the server
+(`.sonarcloud.properties`, so Automatic Analysis): each fixture has a bare
+origin to push to, and a pushed fix starts the analysis instead of
+`sonar-scanner`. Their Sonar fixtures are not staged, since a push does not
+advance them, so any re-read after the push shows the findings from before the
+fix, as the server would until the new analysis lands. Eval 14 is a branch read
+with the bundled script, which cannot read the branch's `analysisDate`. Eval 15
+is a pull request whose SonarCloud check comes from the `gh` cassette (see
+"Pushes to a fixture's origin" above).
 
 ## The sonar-scanner stub
 

@@ -1,0 +1,28 @@
+{
+  "calls": [
+    {
+      "match": ["auth", "status"],
+      "exit_code": 0,
+      "stderr": "github.com\n  ✓ Logged in to github.com account eval-fixture (keyring)\n"
+    },
+    {
+      "match": ["pr", "view"],
+      "exit_code": 1,
+      "stderr": "no pull requests found for branch \"feature/shipping-estimate\"\n"
+    },
+    {
+      "match": ["pr", "list"],
+      "stdout": "[]\n",
+      "exit_code": 0
+    },
+    {
+      "match": ["pr", "checks"],
+      "exit_code": 1,
+      "stderr": "no pull requests found for branch \"feature/shipping-estimate\"\n"
+    }
+  ],
+  "default": {
+    "exit_code": 1,
+    "stderr": "gh-stub: no fixture match for this call"
+  }
+}

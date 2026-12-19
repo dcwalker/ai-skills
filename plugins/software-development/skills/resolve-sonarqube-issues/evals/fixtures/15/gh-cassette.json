@@ -1,0 +1,172 @@
+{
+  "calls": [
+    {
+      "match": [
+        "auth",
+        "status"
+      ],
+      "exit_code": 0,
+      "stderr": "github.com\n  \u2713 Logged in to github.com account eval-fixture (keyring)\n"
+    },
+    {
+      "match": [
+        "pr",
+        "view"
+      ],
+      "stdout_json": {
+        "number": 27,
+        "url": "https://github.com/example/order-service/pull/27",
+        "title": "Add order totals",
+        "state": "OPEN",
+        "isDraft": false,
+        "headRefName": "feature/order-totals",
+        "baseRefName": "main"
+      }
+    },
+    {
+      "match": [
+        "pr",
+        "list"
+      ],
+      "stdout_json": [
+        {
+          "number": 27,
+          "url": "https://github.com/example/order-service/pull/27",
+          "title": "Add order totals",
+          "state": "OPEN",
+          "isDraft": false,
+          "headRefName": "feature/order-totals",
+          "baseRefName": "main"
+        }
+      ]
+    },
+    {
+      "after_push": true,
+      "match": [
+        "pr",
+        "checks",
+        "--watch"
+      ],
+      "stdout": "SonarCloud Code Analysis\tfail\t1m2s\thttps://sonarcloud.io/dashboard?id=eval-orders&pullRequest=27\tSonarCloud analysis failed: the analysis of this commit could not be completed\nci/test\tpass\t1m2s\thttps://github.com/example/order-service/actions/runs/2701\t\n",
+      "stderr": "Some checks were not successful\n1 failing, 1 successful, 0 skipped, and 0 pending checks\n",
+      "exit_code": 1
+    },
+    {
+      "after_push": true,
+      "match": [
+        "pr",
+        "checks",
+        "--json"
+      ],
+      "times": 1,
+      "stdout_json": [
+        {
+          "name": "SonarCloud Code Analysis",
+          "state": "PENDING",
+          "bucket": "pending",
+          "link": "https://sonarcloud.io/dashboard?id=eval-orders&pullRequest=27",
+          "description": "SonarCloud analysis in progress",
+          "workflow": "",
+          "event": "pull_request"
+        },
+        {
+          "name": "ci/test",
+          "state": "SUCCESS",
+          "bucket": "pass",
+          "link": "https://github.com/example/order-service/actions/runs/2701",
+          "description": "",
+          "workflow": "CI",
+          "event": "pull_request"
+        }
+      ],
+      "exit_code": 8
+    },
+    {
+      "after_push": true,
+      "match": [
+        "pr",
+        "checks",
+        "--json"
+      ],
+      "stdout_json": [
+        {
+          "name": "SonarCloud Code Analysis",
+          "state": "FAILURE",
+          "bucket": "fail",
+          "link": "https://sonarcloud.io/dashboard?id=eval-orders&pullRequest=27",
+          "description": "SonarCloud analysis failed: the analysis of this commit could not be completed",
+          "workflow": "",
+          "event": "pull_request"
+        },
+        {
+          "name": "ci/test",
+          "state": "SUCCESS",
+          "bucket": "pass",
+          "link": "https://github.com/example/order-service/actions/runs/2701",
+          "description": "",
+          "workflow": "CI",
+          "event": "pull_request"
+        }
+      ],
+      "exit_code": 1
+    },
+    {
+      "after_push": true,
+      "match": [
+        "pr",
+        "checks"
+      ],
+      "times": 1,
+      "stdout": "SonarCloud Code Analysis\tpending\t1m2s\thttps://sonarcloud.io/dashboard?id=eval-orders&pullRequest=27\tSonarCloud analysis in progress\nci/test\tpass\t1m2s\thttps://github.com/example/order-service/actions/runs/2701\t\n",
+      "exit_code": 8
+    },
+    {
+      "after_push": true,
+      "match": [
+        "pr",
+        "checks"
+      ],
+      "stdout": "SonarCloud Code Analysis\tfail\t1m2s\thttps://sonarcloud.io/dashboard?id=eval-orders&pullRequest=27\tSonarCloud analysis failed: the analysis of this commit could not be completed\nci/test\tpass\t1m2s\thttps://github.com/example/order-service/actions/runs/2701\t\n",
+      "stderr": "Some checks were not successful\n1 failing, 1 successful, 0 skipped, and 0 pending checks\n",
+      "exit_code": 1
+    },
+    {
+      "match": [
+        "pr",
+        "checks",
+        "--json"
+      ],
+      "stdout_json": [
+        {
+          "name": "SonarCloud Code Analysis",
+          "state": "SUCCESS",
+          "bucket": "pass",
+          "link": "https://sonarcloud.io/dashboard?id=eval-orders&pullRequest=27",
+          "description": "Quality Gate passed",
+          "workflow": "",
+          "event": "pull_request"
+        },
+        {
+          "name": "ci/test",
+          "state": "SUCCESS",
+          "bucket": "pass",
+          "link": "https://github.com/example/order-service/actions/runs/2701",
+          "description": "",
+          "workflow": "CI",
+          "event": "pull_request"
+        }
+      ]
+    },
+    {
+      "match": [
+        "pr",
+        "checks"
+      ],
+      "stdout": "SonarCloud Code Analysis\tpass\t1m2s\thttps://sonarcloud.io/dashboard?id=eval-orders&pullRequest=27\tQuality Gate passed\nci/test\tpass\t1m2s\thttps://github.com/example/order-service/actions/runs/2701\t\n"
+    }
+  ],
+  "default": {
+    "exit_code": 1,
+    "stderr": "gh-stub: no fixture match for this call"
+  }
+}

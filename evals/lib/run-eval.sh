@@ -114,6 +114,24 @@ else
   mkdir -p "$WORKSPACE_DIR"
 fi
 
+# A fixture whose setup.sh made a bare origin at <run-dir>/origin.git gets its
+# pushes recorded, one JSON line per updated ref, in <run-dir>/push-calls.log.
+# The hook goes in after setup.sh, so only the trial's own pushes are logged.
+# Graders read the log to tell whether a fix was pushed, and the gh stub reads
+# it for cassette entries marked "after_push" -- a pull request's checks
+# before and after the trial pushed are different answers.
+PUSH_LOG=""
+if [[ -d "$RUN_DIR/origin.git" ]]; then
+  PUSH_LOG="$RUN_DIR/push-calls.log"
+  cat > "$RUN_DIR/origin.git/hooks/post-receive" <<HOOK
+#!/bin/sh
+while read -r old new ref; do
+  printf '{"ref": "%s", "old": "%s", "new": "%s"}\n' "\$ref" "\$old" "\$new" >> "$PUSH_LOG"
+done
+HOOK
+  chmod +x "$RUN_DIR/origin.git/hooks/post-receive"
+fi
+
 SKILL_DIR="$(dirname "$SKILL_EVALS_DIR")"
 SKILLS_ROOT="$(dirname "$SKILL_DIR")"
 SKILL_SCRIPTS_DIR="$SKILL_DIR/scripts"
@@ -174,6 +192,9 @@ ENV_FILE="$RUN_DIR/env.sh"
   echo "export GH_STUB_LOG=\"$RUN_DIR/gh-calls.log\""
   echo "export GH_STUB_COUNTS_DIR=\"$RUN_DIR\""
   echo "export TRASH_STUB_LOG=\"$RUN_DIR/trash-calls.log\""
+  if [[ -n "$PUSH_LOG" ]]; then
+    echo "export ORIGIN_PUSH_LOG=\"$PUSH_LOG\""
+  fi
   if [[ -n "$TRIAL_HOME" ]]; then
     echo "export HOME=\"$TRIAL_HOME\""
   fi

@@ -25,7 +25,9 @@ Cassette format:
       "stdout_json": {...},              // OR a JSON value to serialize as stdout
       "stdout_file": "pr-view.json",     // OR a file path, relative to the cassette file's directory
       "stderr": "",
-      "exit_code": 0
+      "exit_code": 0,
+      "after_push": false                // optional: true matches only once the trial
+                                         // has pushed to the fixture's origin
     }
   ],
   "default": {                           // used when no entry matches
@@ -33,6 +35,12 @@ Cassette format:
     "stderr": "gh-stub: no fixture match for this call"
   }
 }
+
+"after_push" entries read ORIGIN_PUSH_LOG, which run-eval.sh sets when the
+fixture has a bare origin and fills from that origin's post-receive hook. A
+pull request's checks are the clearest case: before the trial pushes they
+describe the old commit, and after it they describe the new one. List an
+"after_push" entry before the entry it replaces, since the first match wins.
 
 Entries are tried in file order; the first entry that matches AND still has
 remaining uses (per "times") wins. An unmatched call fails loudly (using
@@ -277,6 +285,17 @@ def _apply_jq(stdout: str, expression: str) -> str:
     return result.stdout
 
 
+def _trial_has_pushed() -> bool:
+    """Whether the trial has pushed to the fixture's origin (see "after_push")."""
+    log = os.environ.get("ORIGIN_PUSH_LOG")
+    if not log:
+        return False
+    try:
+        return os.path.getsize(log) > 0
+    except OSError:
+        return False
+
+
 _UNMATCHED = "gh-stub: no fixture entry matched: gh "
 
 
@@ -348,7 +367,10 @@ def main() -> int:
         _save_counts(cassette_path, counts)
         sys.stderr.write(_REPLAY_NOTE)
 
+    pushed = _trial_has_pushed()
     for idx, entry in enumerate(cassette.get("calls", [])):
+        if entry.get("after_push") and not pushed:
+            continue
         if not _matches(entry, argv, argv_str):
             continue
         times = entry.get("times")
