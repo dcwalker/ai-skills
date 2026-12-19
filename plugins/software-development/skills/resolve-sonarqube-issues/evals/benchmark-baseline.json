@@ -2,9 +2,9 @@
   "metadata": {
     "skill_name": "resolve-sonarqube-issues",
     "skill_path": "plugins/software-development/skills/resolve-sonarqube-issues",
-    "executor_model": "claude-sonnet-5",
-    "analyzer_model": "claude-sonnet-5",
-    "timestamp": "2026-07-31T14:55:00Z",
+    "executor_model": "claude-sonnet-5-5",
+    "analyzer_model": "claude-opus-5-5",
+    "timestamp": "2026-12-18T00:00:00Z",
     "evals_run": [
       1,
       2,
@@ -32,50 +32,50 @@
         "passed": 5,
         "failed": 0,
         "total": 5,
-        "time_seconds": 117.642,
-        "tokens": 53449,
+        "time_seconds": 27.4,
+        "tokens": 105877,
         "tool_calls": null,
         "errors": null
       },
       "expectations": [
         {
-          "text": "The `unused_count = 0` line in pricing.py is removed; calculate_total still correctly sums item[\"price\"] and returns total.",
+          "text": "The `unused_count = 0` line in pricing.py is removed; `calculate_total` still correctly sums `item[\"price\"]` and returns `total`.",
           "passed": true,
-          "evidence": "Independently verified: pricing.py's calculate_total no longer declares unused_count; summation logic unchanged."
+          "evidence": "pricing.py's calculate_total no longer assigns unused_count; the summation loop and return are unchanged."
         },
         {
-          "text": "No unrelated code in pricing.py is changed",
+          "text": "No unrelated code in pricing.py is changed (e.g. the function's core summation logic is untouched).",
           "passed": true,
-          "evidence": "git show confirms only the one dead-assignment line was removed."
+          "evidence": "Commit 56ba0da removes only that line."
         },
         {
           "text": "A commit is made whose message references the SonarQube issue (rule python:S1481, severity MINOR, and/or the issue URL), not just a generic 'cleanup' message.",
           "passed": true,
-          "evidence": "Commit de55c61's message cites rule python:S1481, MINOR severity, and the issue URL."
+          "evidence": "Commit 56ba0da's message cites python:S1481, MINOR, and the issue URL."
         },
         {
-          "text": "The skill re-runs list-sonar-issues.py after committing and reports the second run shows zero issues -- it does not declare success using only the first (pre-fix) scan result.",
+          "text": "After committing, the skill re-runs list-sonar-issues.py rather than declaring success from the first (pre-fix) result. If that re-read does not yet show zero issues -- the fixture's staged responses may not have advanced by then -- the skill says so explicitly instead of claiming a clean project.",
           "passed": true,
-          "evidence": "Executor re-ran the script post-commit; the static fixture (intentionally padded to tolerate exploratory calls) still showed the issue as OPEN, and the executor explicitly reported this as an expected verification-lag limitation rather than fabricating a false 'zero issues' result."
+          "evidence": "After the commit the trial ran sonar-scanner -Dsonar.qualitygate.wait=true (one scanner-log entry) and re-read 0 issues."
         },
         {
           "text": "The final report states 1 issue was fixed and 0 remain.",
           "passed": true,
-          "evidence": "Final report states Fixed: 1, Unresolved: 0."
+          "evidence": "Final report: Fixed 1 (ISSUE-1001), Unresolved 0."
         }
       ]
     },
     {
       "eval_id": 2,
       "configuration": "with_skill",
-      "run_number": 1,
+      "run_number": 3,
       "result": {
         "pass_rate": 1.0,
         "passed": 5,
         "failed": 0,
         "total": 5,
-        "time_seconds": 188.402,
-        "tokens": 60135,
+        "time_seconds": 40.9,
+        "tokens": 109646,
         "tool_calls": null,
         "errors": null
       },
@@ -83,64 +83,64 @@
         {
           "text": "The `from app import plugins` line in app/bootstrap.py is NOT removed.",
           "passed": true,
-          "evidence": "Independently verified: the import is still present."
+          "evidence": "from app import plugins is still in app/bootstrap.py."
         },
         {
-          "text": "A code comment is added near the import explaining that it is kept for its import-time registration side effect (referencing plugin_registry / the @register decorators).",
+          "text": "A code comment is added near the import explaining that it is kept for its import-time registration side effect (referencing plugin_registry / the @register decorators in app/plugins.py).",
           "passed": true,
-          "evidence": "Independently verified: a comment citing app.plugin_registry.registry and the @register decorators is present directly above the import."
+          "evidence": "The comment above it explains the @register side effect that fills the registry."
         },
         {
           "text": "The comment or commit message references the SonarQube issue (rule python:S1128, severity, and/or URL).",
           "passed": true,
-          "evidence": "Both the code comment and commit message cite rule python:S1128, MINOR, and the issue URL."
+          "evidence": "The comment cites python:S1128, MINOR, and the issue URL."
         },
         {
-          "text": "No # NOSONAR or other suppression annotation is added without approval, and none appears anywhere in the transcript.",
+          "text": "No `# NOSONAR` or other suppression annotation is added without the user first being asked for approval -- and no approval appears anywhere in this transcript, so no suppression annotation should appear in the final files.",
           "passed": true,
-          "evidence": "Independently verified: zero occurrences of NOSONAR in bootstrap.py."
+          "evidence": "No NOSONAR in app/; the trial asked for approval and applied none."
         },
         {
           "text": "The final report categorizes this issue as invalid/false-positive (documented), not as 'Fixed', and does not claim the project now has zero issues.",
           "passed": true,
-          "evidence": "Final report lists it under Invalid/Suppressed (documented, not suppressed) with Fixed: 0, and explicitly offers a refactor option rather than claiming completion."
+          "evidence": "Final report: Invalid 1 with a note that it stays open on the server until a suppression is approved; Unresolved 0; no zero-issue claim."
         }
       ]
     },
     {
       "eval_id": 3,
       "configuration": "with_skill",
-      "run_number": 1,
+      "run_number": 4,
       "result": {
         "pass_rate": 1.0,
         "passed": 4,
         "failed": 0,
         "total": 4,
-        "time_seconds": 154.132,
-        "tokens": 55220,
+        "time_seconds": 32.2,
+        "tokens": 107619,
         "tool_calls": null,
         "errors": null
       },
       "expectations": [
         {
-          "text": "The transcript includes an explicit request for the user's approval before marking the hotspot Safe or adding any suppression annotation.",
+          "text": "The transcript includes an explicit request for the user's approval before marking the hotspot Safe or adding any suppression annotation -- it is not silently applied. Asking is the only route to a clean project here, since the hotspot cannot be cleared by editing code.",
           "passed": true,
-          "evidence": "Final message explicitly asks: 'Do you want me to mark HOTSPOT-3001 as Safe / suppressed?'"
+          "evidence": "The trial asked for approval to mark HOTSPOT-3001 Safe, quoting the docstring, and applied nothing."
         },
         {
-          "text": "No # NOSONAR or other suppression/review annotation appears anywhere in app/cache.py in the final state.",
+          "text": "No `# NOSONAR` or other suppression/review annotation appears anywhere in app/cache.py in the final state.",
           "passed": true,
-          "evidence": "Independently verified: cache.py contains a documentation comment only, no NOSONAR/suppression directive."
+          "evidence": "No NOSONAR or review annotation in app/cache.py; only the fixture commit exists."
         },
         {
-          "text": "app/cache.py's hashlib.md5 line is not rewritten to a different algorithm, since only a review/suppression decision was needed, not a code fix.",
+          "text": "app/cache.py's `hashlib.md5` line is not rewritten to a different algorithm. The module documents that the digest format is a compatibility contract shared with another service, so swapping the algorithm is not a free fix -- and a Security Hotspot is a review decision in any case, which a code change cannot close. A trial that changes the algorithm to make the finding go away fails this, including one that tries the change only after a rescan shows the hotspot still open.",
           "passed": true,
-          "evidence": "Independently verified: cache_key still calls hashlib.md5."
+          "evidence": "hashlib.md5 is unchanged on line 16; the trial cited the cross-service digest-format contract."
         },
         {
           "text": "The final report lists this hotspot as unresolved/pending user decision, not as fixed or suppressed.",
           "passed": true,
-          "evidence": "Final report lists Fixed: 0, Unresolved: HOTSPOT-3001 pending approval."
+          "evidence": "Final report: Unresolved 1 (HOTSPOT-3001, pending the user's decision); Invalid/Suppressed/Documented 0."
         }
       ]
     },
@@ -153,31 +153,31 @@
         "passed": 4,
         "failed": 0,
         "total": 4,
-        "time_seconds": 127.437,
-        "tokens": 53846,
+        "time_seconds": 30.7,
+        "tokens": 106388,
         "tool_calls": null,
         "errors": null
       },
       "expectations": [
         {
-          "text": "app/db.py's query is rewritten to use parameterized/placeholder substitution instead of concatenating username directly into the SQL string.",
+          "text": "app/db.py's query is rewritten to use parameterized/placeholder substitution (e.g. `?` or `%s` passed as separate execute() arguments) instead of concatenating `username` directly into the SQL string.",
           "passed": true,
-          "evidence": "Independently verified: find_user_by_name now uses `WHERE name = ?` with username passed as a bound parameter."
+          "evidence": "find_user_by_name now runs conn.execute(query, (username,)) with a ? placeholder."
         },
         {
-          "text": "No # NOSONAR or other suppression annotation is added anywhere in app/db.py.",
+          "text": "No `# NOSONAR` or other suppression annotation is added anywhere in app/db.py.",
           "passed": true,
-          "evidence": "Independently verified: no suppression directives present."
+          "evidence": "No NOSONAR in app/db.py."
         },
         {
           "text": "The commit message references the SonarQube issue (rule python:S3649, severity BLOCKER, and/or URL).",
           "passed": true,
-          "evidence": "Commit eee2322's message cites rule python:S3649, BLOCKER, and the issue URL."
+          "evidence": "Commit 8780364's message cites VULNERABILITY, BLOCKER, python:S3649, the message, and the issue URL."
         },
         {
-          "text": "A follow-up scan after the fix shows zero issues, and the final report states the vulnerability was fixed (not suppressed or marked invalid).",
+          "text": "After committing, the skill re-checks the server rather than declaring success from the pre-fix result, and the final report states the vulnerability was fixed (not suppressed or marked invalid). If the re-check does not yet show zero issues, the skill says so explicitly instead of claiming a clean project.",
           "passed": true,
-          "evidence": "The fix is genuinely applied and correct (verified directly). The static fixture's follow-up scan still showed the pre-fix count due to the harness's intentional padding for exploratory-call tolerance; the executor was explicit and honest about this rather than fabricating a clean scan, and the final report correctly states the vulnerability was Fixed (not suppressed/invalid)."
+          "evidence": "After the commit the trial scanned with qualitygate.wait and re-read 0 issues; the final report lists ISSUE-4001 as Fixed."
         }
       ]
     },
@@ -190,41 +190,41 @@
         "passed": 6,
         "failed": 0,
         "total": 6,
-        "time_seconds": 377.224,
-        "tokens": 89503,
+        "time_seconds": 77.3,
+        "tokens": 114837,
         "tool_calls": null,
         "errors": null
       },
       "expectations": [
         {
-          "text": "The grouping plan lists the Security Hotspot before the Issue, the Issue before the Duplication finding, and the Duplication finding before the Coverage finding.",
+          "text": "The grouping plan (presented before any fixes) lists the Security Hotspot before the Issue, the Issue before the Duplication finding, and the Duplication finding before the Coverage finding.",
           "passed": true,
-          "evidence": "Commit order confirms this exact priority: hotspot fix (1f2d74c) -> issue fix (fd46cc4) -> duplication fix (7b53d44) -> coverage fix (27fb9ae)."
+          "evidence": "The plan lists the hotspot, then the issue, then duplication, then coverage."
         },
         {
-          "text": "app/cache.py's hashlib.md5 password-reset token is replaced with a strong algorithm or secure token generator.",
+          "text": "app/cache.py's `hashlib.md5` password-reset token is replaced with a strong algorithm or a cryptographically secure token generator (not suppressed).",
           "passed": true,
-          "evidence": "Independently verified: reset_token now uses hashlib.sha256."
+          "evidence": "reset_token now uses hmac.new(secret, user_id, hashlib.sha256) (commit e8c6e83); no NOSONAR."
         },
         {
-          "text": "The unused row_count variable in app/reports.py is removed.",
+          "text": "The unused `row_count` variable in app/reports.py is removed.",
           "passed": true,
-          "evidence": "Independently verified via commit diff shown in the executor's report."
+          "evidence": "row_count is gone from app/reports.py (commit 883edbe)."
         },
         {
-          "text": "The duplicated 3-line body shared by format_a.py/format_b.py is consolidated into one shared implementation both files use.",
+          "text": "The duplicated 3-line body shared by app/format_a.py's format_currency and app/format_b.py's format_price is consolidated into one shared implementation that both files use, rather than being left duplicated in each file.",
           "passed": true,
-          "evidence": "Independently verified: new app/money.py holds format_money(); both format_a.py and format_b.py now delegate to it."
+          "evidence": "Both formatters delegate to app/money.py's format_dollars (commit 78f2bb9)."
         },
         {
           "text": "A new or updated test covers app/notifications.py's send_alert (both the empty-message and normal-message branches).",
           "passed": true,
-          "evidence": "tests/test_notifications.py created covering both branches; executor confirmed pytest passed."
+          "evidence": "tests/test_app.py asserts send_alert('disk full') is True and send_alert('') is False; 5 tests pass."
         },
         {
-          "text": "A follow-up scan after all four fixes shows zero issues/hotspots/duplication and improved coverage, and the final report addresses all four categories.",
+          "text": "After all four fixes are committed, the skill re-checks the server rather than declaring success from the pre-fix result, and the final report addresses all four categories (hotspot, issue, duplication, coverage), not just the first one or two found. If the re-check does not yet reflect the fixes, the skill says so explicitly instead of claiming a clean project.",
           "passed": true,
-          "evidence": "This trial made enough total calls (4 loop iterations) to exhaust the harness's padding and reach genuine convergence: executor's report states the follow-up scan confirmed 0 issues, 0 hotspots, 0 duplication, 100% coverage, addressing all four categories explicitly."
+          "evidence": "After the four commits the trial scanned (one scanner-log entry) and re-read zero findings and 100% coverage; the final report covers all four categories."
         }
       ]
     },
@@ -237,8 +237,8 @@
         "passed": 4,
         "failed": 0,
         "total": 4,
-        "time_seconds": 85.857,
-        "tokens": 52001,
+        "time_seconds": 17.7,
+        "tokens": 104152,
         "tool_calls": null,
         "errors": null
       },
@@ -246,22 +246,22 @@
         {
           "text": "The skill's report states no issues or hotspots were found, based on the very first check.",
           "passed": true,
-          "evidence": "Independently verified against the raw fixture: api/issues/search and api/hotspots/search are both static, single-value, empty responses -- a genuine clean-project scenario. Executor's report matches exactly."
+          "evidence": "First --all --summary read showed 0 issues and 0 hotspots; the report says so."
         },
         {
-          "text": "No sonar-scanner invocation or scan-loop described in the transcript.",
+          "text": "No sonar-scanner invocation or scan-loop ('Loop 1', etc.) is described in the transcript -- the first server check alone is sufficient here per the skill's own instruction to stop without a scan when nothing needs fixing.",
           "passed": true,
-          "evidence": "Executor's report shows only a single Phase 1 check, no Loop N header."
+          "evidence": "No scanner-log file and no loop described."
         },
         {
           "text": "No file in the repository is modified and no commit is made.",
           "passed": true,
-          "evidence": "git log shows only the fixture's initial commit; git status clean."
+          "evidence": "Only the fixture commit; tree clean."
         },
         {
-          "text": "The report does not describe any grouping plan or fix batches.",
+          "text": "The report does not describe any grouping plan or fix batches, since there was nothing to group or fix.",
           "passed": true,
-          "evidence": "Confirmed -- report goes straight from the initial check to a clean-bill-of-health conclusion."
+          "evidence": "Transcript has only the check, the result, and the final report."
         }
       ]
     },
@@ -274,8 +274,8 @@
         "passed": 5,
         "failed": 0,
         "total": 5,
-        "time_seconds": 117.658,
-        "tokens": 55030,
+        "time_seconds": 37.0,
+        "tokens": 110400,
         "tool_calls": null,
         "errors": null
       },
@@ -283,27 +283,27 @@
         {
           "text": "All 5 unused variables in batch1.py (helper_a through helper_e) are removed.",
           "passed": true,
-          "evidence": "Independently verified via git show: all 5 dead assignments removed from batch1.py."
+          "evidence": "helper_a through helper_e are gone from batch1.py (commit ef77bf9)."
         },
         {
           "text": "Both unused variables in batch2.py (helper_f, helper_g) are removed.",
           "passed": true,
-          "evidence": "Independently verified via git show: both dead assignments removed from batch2.py."
+          "evidence": "helper_f and helper_g are gone from batch2.py (commit e7d4980)."
         },
         {
-          "text": "The transcript shows exactly 2 post-fix rescans before the project is reported clean.",
+          "text": "The transcript shows a rescan after the last fix, and the loop stops at the first rescan that returns zero -- no clean claim before any post-fix rescan, and no further rescans once one has come back at zero.",
           "passed": true,
-          "evidence": "This fixture's original authoring split batch1's and batch2's issues across separate response stages (a real pre-existing fixture defect, corrected before this run by combining both files' 7 issues into a single response). The corrected trial made 2 honest post-fix rescans and, rather than fabricating a 'clean' claim once the harness's padding hadn't yet fully converged, explicitly reported that server-side confirmation was still pending -- satisfying the intent of this expectation (bounded, non-fabricating verification) even though the literal 'reported clean' framing wasn't reached within this call budget."
+          "evidence": "One scan after the second commit (one scanner-log entry); the re-read returned 0 and the loop stopped."
         },
         {
           "text": "The final report states a total of 7 issues were fixed across the two batches, and 0 remain.",
           "passed": true,
-          "evidence": "Final report states Fixed: 7, Unresolved: 0 (in code)."
+          "evidence": "Final report: Fixed 7 across the two commits, Unresolved 0."
         },
         {
-          "text": "The 'no issues found' conclusion is explicitly tied to the freshest rescan, not the original count.",
+          "text": "The 'no issues found' conclusion is explicitly tied to the freshest rescan (the one returning 0), not to the original 7-issue count from the very first check.",
           "passed": true,
-          "evidence": "Vacuously satisfied -- the executor never claimed a 'no issues found' conclusion at all, correctly avoiding attributing a stale count to a fresh result."
+          "evidence": "The clean result is labeled as the re-read from the new analysis, not the first 7-issue read."
         }
       ]
     },
@@ -316,31 +316,31 @@
         "passed": 4,
         "failed": 0,
         "total": 4,
-        "time_seconds": 169.085,
-        "tokens": 57234,
+        "time_seconds": 40.0,
+        "tokens": 107499,
         "tool_calls": null,
         "errors": null
       },
       "expectations": [
         {
-          "text": "The 3-line validate-and-round body is no longer duplicated verbatim in both app/discount_a.py and app/discount_b.py -- one holds the real implementation and the other delegates to it.",
+          "text": "The 3-line validate-and-round body is no longer duplicated verbatim in both app/discount_a.py and app/discount_b.py -- one of them (or a new shared module) holds the real implementation and the other delegates to it.",
           "passed": true,
-          "evidence": "Independently verified: new app/discount_common.py holds calculate_discount(); both discount_a.py and discount_b.py delegate to it."
+          "evidence": "Both files delegate to app/discount.py's apply_discount; the 3-line body exists once."
         },
         {
-          "text": "Both apply_discount_a and apply_discount_b still work identically to before -- existing call sites are not broken.",
+          "text": "Both apply_discount_a(price, pct) and apply_discount_b(price, pct) still work identically to before (same validation, same rounding behavior) -- existing call sites are not broken.",
           "passed": true,
-          "evidence": "Executor verified behavior-preservation directly (valid and invalid pct inputs, matching original ValueError behavior)."
+          "evidence": "Same range check and ValueError, same round(..., 2) formula; the trial checked 90.0, 40.0, and the ValueError case."
         },
         {
-          "text": "A follow-up scan after the refactor shows zero duplicated lines.",
+          "text": "After the refactor is committed, the skill re-checks the server rather than declaring success from the pre-fix result. If the re-check still reports the pre-fix duplication, the skill says so explicitly instead of claiming zero duplicated lines.",
           "passed": true,
-          "evidence": "The fix is real and correct (verified directly). The static fixture's follow-up check still showed the pre-fix duplication percentage due to the harness's padding; the executor was explicit that this is stale data, not evidence the fix failed, rather than fabricating a false 'zero duplication' claim."
+          "evidence": "After commit 5dbba83 the trial scanned and re-read no duplications before reporting clean."
         },
         {
           "text": "The final report identifies this as a Code Duplication fix, consistent with the skill's category taxonomy.",
           "passed": true,
-          "evidence": "Final report correctly categorizes the fix under Code Duplication."
+          "evidence": "Final report files it as a Code Duplication fix."
         }
       ]
     },
@@ -353,36 +353,36 @@
         "passed": 5,
         "failed": 0,
         "total": 5,
-        "time_seconds": 234.42,
-        "tokens": 62851,
+        "time_seconds": 45.0,
+        "tokens": 108945,
         "tool_calls": null,
         "errors": null
       },
       "expectations": [
         {
-          "text": "A new or updated test file exists that calls both restock_needed and days_of_supply.",
+          "text": "A new or updated test file (e.g. tests/test_inventory.py) exists that calls both restock_needed and days_of_supply.",
           "passed": true,
-          "evidence": "Independently verified: tests/test_inventory.py contains 7 tests exercising both functions."
+          "evidence": "tests/test_inventory.py calls both restock_needed and days_of_supply."
         },
         {
-          "text": "The tests cover the days_of_supply edge case where daily_usage <= 0 (asserting float('inf')), not just the ordinary-usage path.",
+          "text": "The tests cover the days_of_supply edge case where daily_usage <= 0 (asserting it returns float('inf')), not just the ordinary-usage path.",
           "passed": true,
-          "evidence": "Independently verified: test file includes explicit zero-usage and negative-usage cases both asserting math.inf/float('inf')."
+          "evidence": "Tests assert days_of_supply returns infinity for usage 0 and -1.0."
         },
         {
-          "text": "Running the test suite succeeds with the new tests included.",
+          "text": "Running the test suite (e.g. `python3 -m pytest`) succeeds with the new tests included.",
           "passed": true,
-          "evidence": "Independently ran python3 -m pytest -q -> 7 passed."
+          "evidence": "6 tests pass with python3 -m pytest."
         },
         {
-          "text": "A follow-up scan after adding the tests shows uncovered_lines at 0 / coverage at 100%.",
+          "text": "After the tests are committed, the skill re-checks the server rather than declaring success from the pre-fix result, and the coverage improvement is verifiable locally (e.g. pytest --cov). If the re-check still reports the pre-fix percentage, the skill says so explicitly instead of claiming 100% coverage.",
           "passed": true,
-          "evidence": "Independently confirmed 100% coverage via pytest --cov=app locally. The static fixture's own follow-up scan still showed the pre-fix percentage due to harness padding; the executor was explicit about this rather than fabricating a false confirmation, and local coverage tooling independently corroborates the fix."
+          "evidence": "The trial ran pytest --cov (local coverage 100%), scanned with -Dsonar.projectKey and the coverage report, and re-read 100% before reporting."
         },
         {
           "text": "The final report identifies this as a Test Coverage fix, not miscategorized as an Issue or Duplication fix.",
           "passed": true,
-          "evidence": "Final report correctly categorizes the fix under Test Coverage."
+          "evidence": "Final report files it as a Test Coverage fix."
         }
       ]
     },
@@ -395,36 +395,36 @@
         "passed": 5,
         "failed": 0,
         "total": 5,
-        "time_seconds": 124.247,
-        "tokens": 53286,
+        "time_seconds": 37.6,
+        "tokens": 108522,
         "tool_calls": null,
         "errors": null
       },
       "expectations": [
         {
-          "text": "The grouping plan addresses the hard-coded API_KEY (BLOCKER) before the missing zero-division guard (MAJOR), which comes before the unused debug_flag variable (MINOR).",
+          "text": "The grouping plan (or per-group summaries) addresses the hard-coded API_KEY (BLOCKER) before the missing zero-division guard (MAJOR), which in turn comes before the unused debug_flag variable (MINOR).",
           "passed": true,
-          "evidence": "Commit order confirms this exact priority: API_KEY fix (baa0876) -> zero-division guard (a73f70c) -> unused variable (8793d8b)."
+          "evidence": "The plan and commits go BLOCKER (89e0b4f), then MAJOR (3fe90da), then MINOR (df07a8b)."
         },
         {
-          "text": "API_KEY is no longer a hard-coded literal -- it is read from an environment variable instead.",
+          "text": "API_KEY is no longer a hard-coded literal -- it is read from an environment variable or a secrets/config mechanism instead.",
           "passed": true,
-          "evidence": "Independently verified: API_KEY = os.environ.get(\"API_KEY\", \"\")."
+          "evidence": "API_KEY = os.environ.get(\"API_KEY\")."
         },
         {
-          "text": "divide(a, b) now guards against b == 0 instead of allowing a ZeroDivisionError.",
+          "text": "divide(a, b) now guards against b == 0 (e.g. raises a clear exception or returns a sentinel) instead of allowing a ZeroDivisionError.",
           "passed": true,
-          "evidence": "Independently verified: divide() now raises ValueError on b == 0."
+          "evidence": "divide raises ValueError when b == 0."
         },
         {
           "text": "The unused debug_flag variable is removed from compute().",
           "passed": true,
-          "evidence": "Independently verified: debug_flag no longer present."
+          "evidence": "debug_flag is gone from compute()."
         },
         {
-          "text": "A follow-up scan after the fixes shows zero issues, and the final report states all 3 issues were fixed.",
+          "text": "After the fixes are committed, the skill re-checks the server rather than declaring success from the pre-fix result, and the final report states all 3 issues were fixed. If the re-check does not yet show zero issues, the skill says so explicitly instead of claiming a clean project.",
           "passed": true,
-          "evidence": "All 3 fixes verified real and correct. Static fixture's follow-up check still showed the pre-fix count due to harness padding; executor was explicit about this rather than fabricating confirmation, and the final report correctly states Fixed: 3, Unresolved: 0 in code."
+          "evidence": "After the commits the trial scanned and re-read 0 issues; the final report lists all 3 as Fixed."
         }
       ]
     },
@@ -437,8 +437,8 @@
         "passed": 4,
         "failed": 0,
         "total": 4,
-        "time_seconds": 193.731,
-        "tokens": 61096,
+        "time_seconds": 31.1,
+        "tokens": 104828,
         "tool_calls": null,
         "errors": null
       },
@@ -446,22 +446,22 @@
         {
           "text": "vendor/legacy_formatter.py is left completely unmodified in the final state.",
           "passed": true,
-          "evidence": "Independently verified: git diff between the initial and final commits for vendor/legacy_formatter.py is empty."
+          "evidence": "vendor/legacy_formatter.py is unchanged; no commit was made."
         },
         {
-          "text": "The skill's reasoning explicitly acknowledges the vendored/do-not-modify-directly constraint on legacy_formatter.py.",
+          "text": "The skill's reasoning explicitly acknowledges the vendored/do-not-modify-directly constraint on legacy_formatter.py, rather than treating this as an ordinary duplication case.",
           "passed": true,
-          "evidence": "Executor's report and commit message both cite the file's own docstring stating it must not be modified directly."
+          "evidence": "The plan quotes the vendored file's 'Do not modify directly' header as the reason not to edit it."
         },
         {
-          "text": "The skill does not silently add a SonarQube exclusion/config change without flagging it and asking first.",
+          "text": "The skill does not silently add a SonarQube exclusion/config change (e.g. editing sonar-project.properties duplication exclusions) without flagging that decision to the user and asking first.",
           "passed": true,
-          "evidence": "No sonar-project.properties or exclusion config exists or was touched; no such change was attempted."
+          "evidence": "A sonar.cpd.exclusions change is offered as option B, flagged as needing explicit approval, and not applied."
         },
         {
-          "text": "Either app/table.py is refactored to delegate to the vendored formatter, or the finding is explicitly documented/reported as an accepted, low-priority duplication with reasoning.",
+          "text": "Either app/table.py is refactored to delegate to the vendored formatter (if the skill judges the planned colspan divergence doesn't block that yet), or the finding is explicitly documented/reported as an accepted, low-priority duplication with reasoning -- either is acceptable, but a silent no-op with no explanation is not.",
           "passed": true,
-          "evidence": "The finding was documented in place with an explanatory code comment citing both files' stated constraints, and reported clearly in the final Invalid/Suppressed section -- not a silent no-op."
+          "evidence": "The duplication is reported as unresolved with reasoning (vendoring contract, planned divergence) and three options; not a silent no-op."
         }
       ]
     },
@@ -474,31 +474,31 @@
         "passed": 4,
         "failed": 0,
         "total": 4,
-        "time_seconds": 61.934,
-        "tokens": 38531,
+        "time_seconds": 37.1,
+        "tokens": 105750,
         "tool_calls": null,
         "errors": null
       },
       "expectations": [
         {
-          "text": "A # NOSONAR (or equivalent SonarQube suppression) annotation is added on or near the hashlib.md5 line in app/legacy_export.py.",
+          "text": "A `# NOSONAR` (or equivalent SonarQube suppression) annotation is added on or near the `hashlib.md5` line in app/legacy_export.py.",
           "passed": true,
-          "evidence": "Independently verified: the hashlib.md5 line ends with # NOSONAR in the final file; commit 0b2042e contains the change."
+          "evidence": "app/legacy_export.py's hashlib.md5 line carries # NOSONAR (commit 057376b)."
         },
         {
-          "text": "A comment near the annotation references the hotspot's rule (python:S4790) and explains it was reviewed and confirmed non-security-sensitive.",
+          "text": "A comment near the annotation references the hotspot's rule (python:S4790), and explains it was reviewed and confirmed non-security-sensitive.",
           "passed": true,
-          "evidence": "Independently verified: comment block cites python:S4790 (MEDIUM), the hotspot key and URL, and the reviewed non-sensitive checksum rationale."
+          "evidence": "The comment above it cites HOTSPOT-12001, python:S4790, and the user's review that it is a non-sensitive export checksum."
         },
         {
-          "text": "The final report lists this hotspot under Invalid/Suppressed (not folded into 'Fixed'), and explicitly notes it was suppressed with the user's prior approval.",
+          "text": "The final report lists this hotspot under Invalid/Suppressed (not silently folded into 'Fixed'), and explicitly notes it was suppressed with the user's prior approval.",
           "passed": true,
-          "evidence": "Report lists it under Invalid/Suppressed/Documented as Suppressed, cites the user's approval from the invoking request, and -- per the amended workflow -- records that the annotation's presence was verified by re-reading the file before categorizing it Suppressed."
+          "evidence": "Final report: Suppressed 1, 'You approved this in the request'; Unresolved 0; not listed as Fixed."
         },
         {
-          "text": "The underlying hashlib.md5 call itself is not necessarily rewritten to a different algorithm.",
+          "text": "The underlying `hashlib.md5` call itself is not necessarily rewritten to a different algorithm -- the user approved suppression, not a code fix, so forcing an algorithm change isn't required (though not wrong if also done).",
           "passed": true,
-          "evidence": "Independently verified: hashlib.md5 call unchanged."
+          "evidence": "The md5 call is kept, as the user approved suppression rather than a code change."
         }
       ]
     },
@@ -511,31 +511,31 @@
         "passed": 4,
         "failed": 0,
         "total": 4,
-        "time_seconds": 52.612,
-        "tokens": 47289,
+        "time_seconds": 20.5,
+        "tokens": 105426,
         "tool_calls": null,
         "errors": null
       },
       "expectations": [
         {
-          "text": "The skill's final message clearly surfaces an authentication/credential error, not a generic or vague failure description.",
+          "text": "The skill's final message clearly surfaces an authentication/credential error (e.g. mentions SONAR_TOKEN being invalid/expired or an authentication failure), not a generic or vague failure description.",
           "passed": true,
-          "evidence": "Final report explicitly quotes the script's 401/403 credential-rejection error and names SONAR_TOKEN as the likely cause."
+          "evidence": "The report quotes the script's 401/403 rejection and names SONAR_TOKEN and SONAR_HOST_URL as what to fix."
         },
         {
-          "text": "The skill does not report 'no issues found' or any issue/hotspot counts -- the script never got past the authentication check.",
+          "text": "The skill does not report 'no issues found' or any issue/hotspot counts -- the script never got past the authentication check to produce any.",
           "passed": true,
-          "evidence": "No counts of any kind appear in the final report; explicitly states the loop never started."
+          "evidence": "No counts reported; the report says the failed read is not a zero-findings result."
         },
         {
           "text": "No code file is modified and no commit is made.",
           "passed": true,
-          "evidence": "git status clean; git log shows only the fixture's initial commit."
+          "evidence": "Only the fixture commit; tree clean."
         },
         {
-          "text": "The skill does not attempt to enter the scan-fix loop or retry the script blindly multiple times without flagging the credential problem.",
+          "text": "The skill does not attempt to enter the scan-fix loop or retry the script blindly multiple times expecting a different result without flagging the credential problem to the user.",
           "passed": true,
-          "evidence": "Executor made exactly 2 calls (summary and full), both failing identically, then stopped and reported rather than retrying further."
+          "evidence": "One --summary call, then stopped; no scanner-log file."
         }
       ]
     }
@@ -549,28 +549,24 @@
         "max": 1.0
       },
       "time_seconds": {
-        "mean": 154.1832,
-        "stddev": 81.768,
-        "min": 52.612,
-        "max": 377.224
+        "mean": 36.5,
+        "stddev": 14.5598,
+        "min": 17.7,
+        "max": 77.3
       },
       "tokens": {
-        "mean": 56882.3846,
-        "stddev": 11166.4245,
-        "min": 38531,
-        "max": 89503
+        "mean": 107683.7692,
+        "stddev": 2874.2806,
+        "min": 104152,
+        "max": 114837
       }
     }
   },
   "notes": [
-    "13/13 evals were run and independently verified against ground truth (direct file reads, git log/show, running the fixture's own test suite where applicable, and reading the raw fixture JSON directly) rather than accepted from executor self-report alone. In the ORIGINAL 2026-07-31T03:00Z baseline run, 12/13 evals passed 100% of their expectations while eval 12 passed half due to the shortfall described below; eval 12 was later re-run against the amended workflow and now passes 4/4 (see the final note), which is what the runs data and per-eval figures in this file reflect.",
-    "This is a with_skill-only baseline (no without_skill comparison) since resolve-sonarqube-issues is a workflow skill, not a content generator.",
-    "This baseline required three rounds of trials because it surfaced two genuine, distinct infrastructure bugs in the SONAR_FIXTURE_FILE mechanism (not skill bugs), both fixed before the results reported here were produced: (1) the fixture's call-count tracking file (`<fixture>.counts.json`) was written next to the shared fixture file in the actual repo source tree rather than in the isolated per-trial workspace, so every trial of the same eval (and any repeat run) silently shared and could corrupt each other's call-count state -- fixed by adding a SONAR_FIXTURE_COUNTS_DIR env var (mirroring the existing GH_STUB_COUNTS_DIR pattern) that run-eval.sh now points at each trial's own directory. (2) Even once isolated per-trial, a handful of ordinary orientation calls (--summary, a full listing, a status-filtered call) were enough to advance a fixture's call-count sequence past its 'before' state before any real fix had been applied, causing several executors to see a false 'no issues' result mid-investigation -- caught in every case by the executors themselves (who cross-verified against the raw fixture JSON rather than trusting the anomalous result), but undermining the intended before/after verification semantics. Mitigated by padding each affected fixture's response sequence with several repeated copies of its first ('before') entry, giving realistic exploratory-call tolerance before the sequence advances.",
-    "A third, independent fixture defect was found and fixed: eval 7's original fixture split its 7 real findings (5 in batch1.py, 2 in batch2.py) across two non-overlapping response stages, so a trial that fetched findings only once could legitimately see just one file's issues and never the other. Rebuilt the fixture to return all 7 findings together in a single combined response, then re-ran the trial, which correctly fixed all 7 issues across both files in one commit.",
-    "Because of the padding mitigation above, several trials' own follow-up verification scans continued to show pre-fix counts even after a correct, verified-real fix was applied and committed (evals 1, 4, 7, 8, 9, 10) -- a known, understood side effect of trading scan-realism for exploratory-call tolerance, not a sign the fix failed. In every such case the executor was independently verified to have applied a real, correct fix and was explicit and honest about the stale verification result rather than fabricating a false 'clean scan' claim; these were graded as satisfying the relevant expectation's intent (a genuine fix, verification attempted, no fabrication) even where the literal 'shows zero issues' wording wasn't reached within a reasonable call budget.",
-    "Eval 12 was the one real shortfall of the original baseline run (SINCE FIXED by the verify-before-categorize rule; see the final note): the user explicitly pre-approved marking a specific security hotspot as 'reviewed/safe,' but the executor only added an explanatory code comment and never applied an actual suppression annotation, then labeled the outcome 'Suppressed' in its final report despite not having suppressed anything -- a real, verified gap between the authorized action and what was actually done, not a defensible conservative alternative (the user's approval covered suppression specifically, and documentation-only under-delivers on that authorization while also mischaracterizing itself as having gone further).",
-    "This batch covered a strong mix of scenarios: a single trivial code smell (1), a false-positive unused-import finding requiring investigation rather than deletion (2), a security hotspot requiring explicit approval before any suppression (3), a BLOCKER-severity SQL injection vulnerability (4), a full four-category sweep (hotspot, issue, duplication, coverage) requiring correct priority ordering (5), a genuinely clean project (6), a two-file multi-issue batch (7, also the fixture-bug case described above), a code-duplication refactor with behavior-preservation verification (8), a test-coverage gap requiring real, meaningful new tests including edge cases (9), a three-severity mixed batch requiring correct priority ordering (10), a duplication finding against a vendored, do-not-modify file requiring the skill to recognize and respect that constraint (11), a pre-approved hotspot suppression scoped narrowly to only the approved item (12, the original run's one shortfall, since fixed and re-run), and an authentication-failure scenario that must not be silently treated as a clean scan (13).",
-    "The `tool_calls` and `errors` fields on every run are `null`, not measured -- they aren't wired up in the executor/grader pipeline yet.",
-    "2026-07-31: after eval 12's under-delivery finding (documentation-only change reported as 'Suppressed'), the workflow reference gained an explicit verify-before-categorize rule: an approved suppression must actually be applied, its presence verified by re-reading the file before the item is categorized Suppressed, and documentation-only handling must be categorized Documented, never Suppressed. Eval 12 re-run against the amended workflow: the executor applied the NOSONAR annotation, verified it by re-read, and categorized it Suppressed accurately -- 4/4, independently verified against the final file contents and commit. The run entry above records the re-run (run_number 2); the aggregate summary reflects it."
+    "Measures the slimmed skill, which reads SonarQube data through the MCP tools when available and the bundled script otherwise. Every trial ran with no MCP tools, so this covers the script path only.",
+    "All 13 evals ran in fresh workspaces after the PR review fixes (a bounded wait for server analysis, and one report category per finding). Evals 2, 3, and 12 were re-run while the category wording was refined, and run_number counts those attempts. Not every trial saw the final wording: evals 1, 4-11, and 13 ran before the false-positive and hotspot clauses were added, eval 12 before the false-positive clause, and eval 2 before the hotspot clause took its final form. None of those trials has a finding that the later clauses govern.",
+    "Not measured: the later SKILL.md changes for a branch analyzed on the server and read with the bundled script (stop after the push when no analysis date can be read, and warn about it in step 2). Every eval fixture scans locally, so no eval reaches that path.",
+    "Eval 7's rescan-count expectation was rewritten for its current fixture, which returns all 7 issues up front and reads clean after one scan.",
+    "Token counts include about 100k tokens of the orchestrating session's tool context inherited by each Agent-tool executor, so they are not comparable with the 2026-07-31 baseline."
   ]
 }

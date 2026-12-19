@@ -113,6 +113,8 @@ sonar-scanner -Dsonar.host.url=https://sonarcloud.io
 
 When a repo contains more than one SonarQube project (e.g., separate projects for server and mobile code), run `sonar-scanner` once per project, each with its own properties file. The scan for each project is independent — results do not overwrite each other.
 
-## Polling for analysis completion
+## Waiting for analysis completion
 
-After `sonar-scanner` exits, the server may take a minute or more to publish the results. Use the `project_analyses/search` API to detect when the new analysis appears before reading results. See the polling strategy in [SKILL.md](../skills/resolve-sonarqube-issues/SKILL.md) Phase 2.
+The server can take a minute or more to process an uploaded analysis. Pass `-Dsonar.qualitygate.wait=true` so `sonar-scanner` exits only after the server has processed it; results read before then still show the previous analysis.
+
+Projects analyzed on the server (SonarCloud Automatic Analysis, or a CI scan) should not be scanned locally; push instead and let the server analyze the commits.

@@ -243,6 +243,12 @@ also exists, its contents are exported as `SONAR_PROJECT_KEY`, so the fixture
 repo doesn't need a `sonar-project.properties` file just to satisfy the
 script's project-key lookup.
 
+The skill prefers SonarQube MCP tools when they are available, and an
+Agent-tool executor inherits the orchestrating session's MCP servers, so a
+session with a SonarQube connector would read the live server instead of the
+fixture. Tell the executor that no SonarQube MCP tools are available in the
+trial, and check the transcript for SonarQube MCP calls before grading it.
+
 ## The sonar-scanner stub
 
 `resolve-sonarqube-issues` runs a scan-fix loop, and its *reads* were fixture-
@@ -299,10 +305,13 @@ that is graded by one standard and written in another cannot be checked by
 anyone who was not present for the grading.
 
 Note what this does **not** do. It did not change any run's score, because it
-codifies the standard already in use. And eval 7's expectations, which turn on
-rescan *count* and on a report saying "0 remain", are untouched -- those are a
-separate question about what the loop should do, not about how a scan result is
-read.
+codifies the standard already in use.
+
+Eval 7 was a separate question, about what the loop should do rather than how
+a scan result is read. It used to require exactly 2 rescans, from when its
+fixture surfaced batch2.py's issues only after the first scan. Its fixture now
+returns all 7 issues up front and reads clean after one scan, so it asks for a
+rescan after the last fix and a stop at the first rescan that returns zero.
 
 ## The trash stub
 
