@@ -19,7 +19,7 @@ Resolve the keys first:
 | Code Duplication | `search_duplicated_files`, then `get_duplications` per file |
 | Test Coverage | `search_files_by_coverage`, then `get_file_coverage_details` per file |
 | Quality gate and new-code metrics | `get_project_quality_gate_status`, `get_component_measures` |
-| Branch analysis date | `list_branches` (`analysisDate`) |
+| Branch analysis date | `list_branches` (`analysisDate`); the script has no equivalent |
 | Status changes (approval required) | `change_sonar_issue_status`, `change_security_hotspot_status` |
 
 ### Script: `list-sonar-issues.py`
