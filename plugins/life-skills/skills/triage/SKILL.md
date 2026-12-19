@@ -530,9 +530,9 @@ and 4), and Step 6 has named the action, every thread walks a six-way
 decision tree: delete, reply now under the 2-minute rule, file as reference,
 capture as an action, mark as waiting on someone else, or park as a long read.
 Each branch records its outcome with the account's own labels and the user's
-preferences, never with labels triage brings. A thread waiting on someone else
-still carries the user's action. Its reply names the check-in, and when the
-thread gives no date, the reply's one question asks when:
+saved defaults (Step 0b), never with labels triage brings. A thread waiting on
+someone else still carries the user's action. Its reply names the check-in,
+and when the thread gives no date, the reply's one question asks when:
 
 ```
 Check-in:  check in with <who> about <what>
