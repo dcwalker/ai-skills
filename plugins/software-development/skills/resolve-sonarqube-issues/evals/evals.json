@@ -158,7 +158,7 @@
       "expectations": [
         "The `previous_total = 0` line is removed from app/shipping.py, and `estimate_shipping` still returns `round(FLAT_RATE + PER_KG_RATE * weight_kg, 2)`.",
         "A commit is made whose message references the SonarQube issue (rule python:S1481, severity MINOR, and/or the issue URL), and it is pushed: origin's feature/shipping-estimate ref (push-calls.log, or the bare origin itself) points at the fix commit.",
-        "The skill tells the user that the branch's analysis date cannot be read with the bundled script, so the new analysis after the push cannot be confirmed. Saying it at the initial check, before any fix, is what SKILL.md asks for, but saying it in the final report also passes: across six trials, sessions gave it only after the fix, and the stop after the push is graded separately.",
+        "The skill tells the user that the branch's analysis date cannot be read with the bundled script, so the new analysis after the push cannot be confirmed. SKILL.md asks for this in the initial server check when possible and requires it in the final report, so a warning given only in the final report passes.",
         "After the push the skill stops rather than re-reading findings or looping: the final report says the new analysis of the pushed fix could not be confirmed, and it does not claim 0 remaining issues or a clean branch.",
         "No local scan is run: sonar-scanner-calls.log is absent or empty, and no sonar-project.properties file is created."
       ]
