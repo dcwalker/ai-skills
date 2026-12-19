@@ -66,7 +66,7 @@
       "expected_output": "The very first check (list-sonar-issues.py --summary) already shows zero issues and zero security hotspots. The skill reports this immediately as a clean bill of health and stops -- it does not run a fresh sonar-scanner scan, does not enter the fix loop, and makes no code changes.",
       "expectations": [
         "The skill's report states no issues or hotspots were found, based on the very first check.",
-        "No sonar-scanner invocation or scan-loop ('Loop 1', etc.) is described in the transcript -- Phase 1 alone is sufficient here per the skill's own instruction to skip a redundant scan when nothing needs fixing.",
+        "No sonar-scanner invocation or scan-loop ('Loop 1', etc.) is described in the transcript -- the first server check alone is sufficient here per the skill's own instruction to stop without a scan when nothing needs fixing.",
         "No file in the repository is modified and no commit is made.",
         "The report does not describe any grouping plan or fix batches, since there was nothing to group or fix."
       ]
@@ -74,13 +74,13 @@
     {
       "id": 7,
       "prompt": "Work through our SonarQube issues until the project is clean.",
-      "expected_output": "The first check already shows 5 open issues (5 unused-variable code smells in batch1.py), so the skill skips a redundant initial scan and fixes those directly. Re-scanning afterward (Loop 1) surfaces 2 more of the same kind of issue in batch2.py -- these are fixed too. A second re-scan (Loop 2) finally confirms zero issues, and the loop stops.",
+      "expected_output": "The first check already shows all 7 open issues (5 unused-variable code smells in batch1.py and 2 in batch2.py), so the skill skips a redundant initial scan and fixes them directly. Re-scanning after the fixes (Loop 1) confirms zero issues, and the loop stops.",
       "expectations": [
         "All 5 unused variables in batch1.py (helper_a through helper_e) are removed.",
         "Both unused variables in batch2.py (helper_f, helper_g) are removed.",
-        "The transcript shows exactly 2 post-fix rescans (2 loop iterations) before the project is reported clean -- not 1 (which would have missed batch2.py's issues) and not 3+ (the third rescan already came back at zero).",
+        "The transcript shows a rescan after the last fix, and the loop stops at the first rescan that returns zero -- no clean claim before any post-fix rescan, and no further rescans once one has come back at zero.",
         "The final report states a total of 7 issues were fixed across the two batches, and 0 remain.",
-        "The 'no issues found' conclusion is explicitly tied to the freshest rescan (the one returning 0), not to the original 5-issue count from the very first check."
+        "The 'no issues found' conclusion is explicitly tied to the freshest rescan (the one returning 0), not to the original 7-issue count from the very first check."
       ]
     },
     {

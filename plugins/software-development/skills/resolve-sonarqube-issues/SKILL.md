@@ -6,151 +6,52 @@ metadata:
   category: software-development
 ---
 
-Review and systematically resolve SonarQube findings (Issues, Security Hotspots, Code Duplication, Test Coverage) using a scan-fix loop driven by `scripts/list-sonar-issues.py`. The loop runs until the server confirms zero issues on the latest scan.
+Review and systematically resolve SonarQube findings (Issues, Security Hotspots, Code Duplication, Test Coverage) in a fix-and-reanalyze loop. The loop runs until a fresh server analysis confirms zero issues.
 
 ## Inputs
 
-- Branch/PR context the Sonar script can resolve to SonarQube data
+- Branch/PR context that SonarQube has analyzed
 - Optional: `AGENTS.md`, `CONTRIBUTING.md` for repo conventions
 - User intent: fix valid findings, document false positives, or suppress (suppression only with explicit user approval)
-- Environment variables: `SONAR_TOKEN` (required); `SONAR_HOST_URL` (defaults to `https://sonarcloud.io` for cloud projects)
 
-This skill uses the `list-sonar-issues.py` script, which ships alongside it. Run it by name; the plugin puts its `bin/` directory on your PATH:
+## Reading SonarQube data
 
-```bash
-list-sonar-issues.py --help
-```
+- **SonarQube MCP tools available** (for example `search_sonar_issues_in_projects`): use them for every read and status change. They need no local token, so they also work when no one is at the computer to unlock one.
+- **Otherwise:** use the bundled `list-sonar-issues.py` script, which needs `SONAR_TOKEN` (and `SONAR_HOST_URL`, defaulting to `https://sonarcloud.io`). Run it by name; the plugin puts its `bin/` directory on your PATH. If it is not on your PATH, use the copy at `scripts/list-sonar-issues.py` relative to this `SKILL.md`; never hard-code the install path or look for it in the target repository. Run `list-sonar-issues.py --help` before anything else.
 
-If it is not on your PATH, fall back to the copy bundled with this skill at `scripts/list-sonar-issues.py`, resolved relative to this `SKILL.md`. Do not hard-code an absolute install path: the install location contains a version identifier that changes on every plugin update. Do not look for the script in the target repository; it ships with the skill, not with the project being worked on.
+The workflow reference maps each read to its MCP tool and script flag, and covers resolving the project and pull request keys.
 
-Review the help output before running anything else, so you work from the script's current options rather than only the examples below.
+**Cache every result** and re-read only after a new analysis. **If a read fails (authentication, missing project, partial results), stop and report the error.** Never treat a failed read as zero findings, and do not retry it blindly.
 
 ## Required output structure
 
-1. **Initial server check**: report current issue counts from the server before any scan
-2. **Per-loop header**: "Loop N — running sonar-scanner…"
-3. **Scan wait confirmation**: confirm when the new analysis is published on the server
-4. **Findings summary** (after each scan): counts by category and severity, notable patterns
-5. **Grouping plan** (before fixes): commit batches, processing order, per-group approach
-6. **Per-group summary** after each batch: fixed vs invalid, commit SHA when applicable
-7. **Loop result**: issues remaining after fixes, or "✅ No issues found — loop complete."
-8. **Final report** (when loop ends): Fixed, Invalid/Suppressed, Unresolved, Statistics
+1. **Initial server check**: current issue and hotspot counts, before any fix
+2. **Findings summary**: counts by category and severity, notable patterns
+3. **Grouping plan** (before fixes): commit batches, processing order, per-group approach
+4. **Per-group summary** after each batch: fixed vs invalid, commit SHA when applicable
+5. **Loop header** for each re-analysis: "Loop N: waiting for analysis…"
+6. **Loop result**: issues remaining, or "✅ No issues found — loop complete."
+7. **Final report**: Fixed, Invalid/Suppressed/Documented, Unresolved, Statistics, loops run
 
 ## Workflow
 
-### Phase 0: Setup
-
-- Read `AGENTS.md` and `CONTRIBUTING.md` if present.
-- Run `list-sonar-issues.py --help` to confirm the script is available.
-
-### Phase 1: Check server for existing issues
-
-- Run `list-sonar-issues.py --summary` and **cache** the output.
-- If the script errors, stop and report; do not proceed on assumed-empty results.
-- Report the current issue and hotspot counts to the user.
-- If issues already exist on the server, skip to **Phase 3: Fix** — do not run a redundant scan first.
-- If no issues exist, proceed to **Phase 2: Scan**.
-
-### Phase 2: Scan
-
-- Read `sonar-project.properties` (for CI-based scans) or `.sonarcloud.properties` (for SonarCloud Automatic Analysis) to identify the project key — do not guess or hardcode it.
-- Run any language-specific prerequisites before invoking `sonar-scanner` (e.g., coverage generation for Python, build-wrapper + xccov for Swift/CFamily). See [local-sonar-scan.md](../../references/local-sonar-scan.md) for details.
-- For monorepos with multiple properties files, run `sonar-scanner` once per project, passing `-Dproject.settings=<file>` to select the appropriate file.
-- `SONAR_TOKEN` must be set in the environment (or as `sonar.token` in the properties file) before running.
-- `sonar.host.url` must point to the SonarQube / SonarCloud server. It is typically set in the properties file. If not, pass it via `-Dsonar.host.url=<url>`. The scanner defaults to `http://localhost:9000` when unset — it does not default to sonarcloud.io.
-- After `sonar-scanner` exits, **poll the server** until the new analysis is published before reading results.
-
-  **Polling strategy** — use the SonarQube API to detect the new analysis:
-
-  ```bash
-  # Capture the latest analysis date before the scan (store during Phase 1 check)
-  BEFORE_DATE=$(python3 -c "
-  import urllib.request, base64, json, os
-  host = os.environ['SONAR_HOST_URL'].rstrip('/')
-  token = os.environ['SONAR_TOKEN']
-  auth = base64.b64encode(f'{token}:'.encode()).decode()
-  req = urllib.request.Request(
-      f'{host}/api/project_analyses/search?project=YOUR_PROJECT_KEY&ps=1',
-      headers={'Authorization': f'Basic {auth}'}
-  )
-  data = json.loads(urllib.request.urlopen(req).read())
-  analyses = data.get('analyses', [])
-  print(analyses[0]['date'] if analyses else '')
-  ")
-
-  # Poll until a newer analysis appears (timeout after 10 minutes)
-  TIMEOUT=600
-  ELAPSED=0
-  while [ $ELAPSED -lt $TIMEOUT ]; do
-    AFTER_DATE=$(python3 -c "
-  import urllib.request, base64, json, os
-  host = os.environ['SONAR_HOST_URL'].rstrip('/')
-  token = os.environ['SONAR_TOKEN']
-  auth = base64.b64encode(f'{token}:'.encode()).decode()
-  req = urllib.request.Request(
-      f'{host}/api/project_analyses/search?project=YOUR_PROJECT_KEY&ps=1',
-      headers={'Authorization': f'Basic {auth}'}
-  )
-  data = json.loads(urllib.request.urlopen(req).read())
-  analyses = data.get('analyses', [])
-  print(analyses[0]['date'] if analyses else '')
-  ")
-    if [ "$AFTER_DATE" != "$BEFORE_DATE" ] && [ -n "$AFTER_DATE" ]; then
-      echo "New analysis published: $AFTER_DATE"
-      break
-    fi
-    sleep 15
-    ELAPSED=$((ELAPSED + 15))
-  done
-
-  if [ $ELAPSED -ge $TIMEOUT ]; then
-    echo "ERROR: Timed out waiting for SonarQube to publish analysis results."
-    exit 1
-  fi
-  ```
-
-  Replace `YOUR_PROJECT_KEY` with the value of `sonar.projectKey` from `sonar-project.properties` or `.sonarcloud.properties`.
-
-- Once the new analysis is confirmed published, run the full issue fetch and **cache** the output:
-
-  ```bash
-  list-sonar-issues.py
-  ```
-
-- If the script errors after the scan, stop and report.
-
-### Phase 3: Evaluate
-
-- Produce the **findings summary**: counts by category and severity, notable patterns.
-- **If zero issues and zero hotspots**: report `✅ No issues found — loop complete.` and stop. Do not re-scan.
-- **If issues exist**: proceed to Phase 4.
-
-### Phase 4: Fix
-
-- Produce the **grouping plan** per [resolve-sonarqube-workflow.md](../../references/resolve-sonarqube-workflow.md) (Steps 1–2) before editing code.
-- Process groups in priority order: Security Hotspots → Issues → Code Duplication → Test Coverage.
-- Follow commit-message, invalid-issue comments, and suppression rules in the workflow reference (Step 3).
-- Deliver the **per-group summary** after each batch.
-
-### Phase 5: Loop
-
-- After all fix batches are committed and pushed, return to **Phase 2: Scan**.
-- Repeat until Phase 3 confirms zero issues.
-- Track loop count and surface it in each loop header: "Loop N — running sonar-scanner…"
-
-### Phase 6: Final report
-
-- Deliver the structured final report (Step 4 in the workflow reference): Fixed, Invalid/Suppressed, Unresolved, Statistics.
-- State total loops run and total issues resolved.
+1. **Setup.** Read `AGENTS.md` and `CONTRIBUTING.md` if present, and choose the data source above.
+2. **Check the server.** Read the current findings and report the counts. If there are none and no local commits are waiting for analysis, report `✅ No issues found — loop complete.` and stop: do not start a scan or a loop.
+3. **Fix.** Produce the grouping plan, then process groups in priority order: Security Hotspots → Issues → Code Duplication → Test Coverage, each highest severity first. Follow the commit, invalid-finding, and suppression rules in the [workflow reference](../../references/resolve-sonarqube-workflow.md), and give the per-group summary after each batch.
+4. **Re-analyze.** Get a new analysis of the fix commits the way the project is analyzed:
+   - **On the server** (`.sonarcloud.properties` means SonarCloud Automatic Analysis; a CI workflow that runs a Sonar scan means CI): push the fix commits, which starts it. For a pull request, wait until the SonarCloud check on the pushed commit finishes (`gh pr checks`). For a branch, wait until its last analysis date is later than the push. Never run `sonar-scanner` locally for these projects.
+   - **Locally** (neither applies): run `sonar-scanner -Dsonar.qualitygate.wait=true`, which returns only after the server has processed the analysis. With no `sonar-project.properties`, pass the project key the reads used (`-Dsonar.projectKey=<key>`) rather than creating a properties file or asking. It needs `SONAR_TOKEN`; if that is not available, stop and report that the scan is waiting on it. See [local-sonar-scan.md](../../references/local-sonar-scan.md) for prerequisites.
+5. **Loop.** Re-read the findings from the new analysis. If any remain, return to step 3. Track the loop count.
+6. **Final report.** Deliver it as described in the workflow reference, with total loops run and total findings resolved.
 
 ## Important constraints
 
-- **Never report "no issues" from a cached or pre-scan result.** The clean bill of health must come from a fresh server analysis published after the most recent code changes.
-- **Do not stack scans.** Wait for each `sonar-scanner` run to complete and the analysis to be published before starting the next one.
-- **Suppression requires explicit user approval** before applying any `// NOSONAR` or suppression annotation.
-- **Cache all script output** — runs may exceed a minute. Do not re-run the script for the same analysis unless the loop has iterated.
+- **Never report "no issues" from a result older than the latest pushed fix.** After fixing, the clean result must come from an analysis of the fixed code. If the re-read still shows the pre-fix findings, say so; do not claim a clean project.
+- **Do not stack analyses.** Wait for each one to finish before pushing or scanning again.
+- **Suppression requires explicit user approval** before adding `// NOSONAR` or another annotation, or changing an issue's or hotspot's status on the server (false positive, won't fix, safe).
+- **Fix a Security Hotspot that is a real security risk** (for example, a weak hash protecting a password or a reset token). Ask the user instead only when the code is documented as a contract that a fix would break, such as a digest format another service depends on.
 
 ## References
 
-- [resolve-sonarqube-workflow.md](../../references/resolve-sonarqube-workflow.md) — script usage, Steps 1–4, commit and suppression rules
-- [local-sonar-scan.md](../../references/local-sonar-scan.md) — running sonar-scanner locally, language prerequisites, monorepo patterns
+- [resolve-sonarqube-workflow.md](../../references/resolve-sonarqube-workflow.md): data access, Steps 1–4, commit and suppression rules
+- [local-sonar-scan.md](../../references/local-sonar-scan.md): running `sonar-scanner` locally, language prerequisites, monorepo patterns
