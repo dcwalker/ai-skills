@@ -62,8 +62,8 @@ For each thread, decide in this order:
 4. **Action, > 2 minutes?** Capture the action somewhere durable: capture to
    Trello via the Step 7c flow as a card whose title is the action Step 6
    named, or keep it in Gmail the way the account already marks threads to
-   act on (an existing label, a star, or left in the inbox). The preferences
-   file may say what happens to the thread once it has a card (unstar it,
+   act on (an existing label, a star, or left in the inbox). The saved
+   defaults may say what happens to the thread once it has a card (unstar it,
    archive it).
 5. **Waiting for someone else?** The next move is the other person's, but the
    thread's action is still the user's: the check-in Step 6 named, saying who
@@ -87,8 +87,8 @@ For each thread, decide in this order:
 No branch marks a thread read, or unread, as a side effect: archiving leaves
 the read state as it was unless the user asked (SKILL.md Step 9a). Always
 confirm each label change, draft, read-state change, and archive before
-writing, unless the user authorized it up front or the preferences file
-settles it.
+writing, unless the user authorized it up front or a saved default settles
+it.
 
 ## Closing an email run
 

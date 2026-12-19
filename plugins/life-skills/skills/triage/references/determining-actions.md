@@ -54,8 +54,8 @@ pattern before proposing where this one goes:
   user gives the date. The pattern decides where a date goes, never that one exists.
 - **A waiting-for list or label.** Is there a waiting-for list on the board,
   or a waiting-for label in use? Check-ins go there.
-- **The preferences file.** Does it say how check-ins and due dates are
-  recorded? Then that settles it.
+- **The saved defaults** (SKILL.md Step 0b). Do they say how check-ins and
+  due dates are recorded? Then that settles it.
 - **Context labels.** Do items carry place or context labels (`@errands`,
   `@home`, `@office`)? A place-bound action gets the matching one.
 - **Titles.** Do existing check-ins share a phrasing ("Check in with X about

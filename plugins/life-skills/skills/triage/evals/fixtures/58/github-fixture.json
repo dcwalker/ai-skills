@@ -5,7 +5,7 @@
     "pat-example/files": {
       "private": true,
       "files": {
-        "triage/preferences.md": "# Triage Preferences\n\nTriage reads this file before every run and applies what it says without asking again.\n\n## Capturing to Trello\n\nNew cards go on the \"Personal Tasks\" board, \"Inbox\" list, at the top.\n\n## Dates\n\n## Email\n\n\n## Processing order\n\n## Other\n"
+        "README.md": "# Files\n\nPrivate notes and documents.\n"
       }
     }
   }

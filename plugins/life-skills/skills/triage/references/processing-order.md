@@ -20,8 +20,8 @@ Take the first that applies, and record which one it was:
 
 1. **An order the user stated.** "Do the overdue ones first", "go by due date",
    "start with the school emails". This always wins.
-2. **The user's preferences file**, when it names an order for this kind of
-   scope ("Inbox: Starred first, then oldest first").
+2. **The user's saved defaults** (SKILL.md Step 0b), when they name an order
+   for this kind of scope ("Inbox: Starred first, then oldest first").
 3. **The source's own order**, on the platform the user asked to triage. See
    the platform notes below. Only the triaged platform's order counts: when
    triaging a Trello list turns up a linked Jira issue, the issue is worked
@@ -49,7 +49,7 @@ returned. Rank is not printed in the results; the order of the results is the
 rank. Priority and due date do not override rank either.
 
 **Gmail.** An inbox has no order of its own, so it goes by signals 4 and 5
-without asking, unless the preferences file says otherwise: threads carrying
+without asking, unless the saved defaults say otherwise: threads carrying
 `STARRED` or `IMPORTANT` in their `labelIds` first, then the rest, each part
 oldest first. `search_threads` lists the newest thread first, so this usually
 means reading the listing from the bottom up. A Gmail label or search query is

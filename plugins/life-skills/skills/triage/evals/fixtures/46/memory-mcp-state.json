@@ -1,0 +1,15 @@
+{
+  "anchor_date": "2026-10-26",
+  "files": {
+    "/profile.md": {
+      "content": "---\nname: \"profile\"\ndescription: \"Who Pat is\"\n---\n\n- Name: Pat Example [stated]\n",
+      "version": "a1a1a1a1a1a1",
+      "updated": "2026-10-19T17:00:00Z"
+    },
+    "/topics/triage.md": {
+      "content": "---\nname: \"triage\"\ndescription: \"Standing triage defaults: where captures go, dates, email, processing order\"\n---\n\n## Capturing to Trello\n\n- New cards go on the \"Personal Tasks\" board, \"Backlog\" list, at the top.\n- Every card's description links back to its source.\n\n## Dates\n\n\n## Email\n\n- Once a thread has a Trello card, archive it, leaving it unread.\n\n## Processing order\n\n",
+      "version": "b2b2b2b2b2b2",
+      "updated": "2026-10-19T17:00:00Z"
+    }
+  }
+}
