@@ -81,7 +81,7 @@ can check it before hearing the changes it drove:
 
 ```
 [Dishwasher](https://trello.com/c/abc123)
-The landlord is fixing it; your action is to check in about the repair on Oct 12.
+The landlord's fixing it; check in with them about the repair on Oct 12.
 Dates:     Oct 12 (the date the landlord gave)
 Labels:    Waiting
 Proposed:  title "Check in with the landlord about the dishwasher repair"; due Oct 12
