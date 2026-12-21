@@ -31,9 +31,7 @@ scope already has (SKILL.md Step 0c). Calibrate the choice to context:
 - **Professional:** Domain ("auth", "billing"), type ("bug", "feature",
   "tech-debt"), and specifics ("mobile", "ios", "android"), from the project's
   labels in use. Prefer specific over generic when both apply.
-- **Email:** The account's own labels. When sift-email's rubric exists, its
-  Labels table says which label a thread gets; follow it, and flag a thread
-  whose current label disagrees with it.
+- **Email:** The account's own labels.
 
 A label the set lacks is never proposed for one item. When three or more
 items share a pattern no label covers, SKILL.md Step 9b offers one new label

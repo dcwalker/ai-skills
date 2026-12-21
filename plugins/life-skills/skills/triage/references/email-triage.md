@@ -56,9 +56,8 @@ For each thread, decide in this order:
    leave it in the user's Gmail drafts for them to review and send. The
    Gmail MCP does not send; sending stays with the user.
 3. **Reference only?** If the thread is purely informational and should be
-   kept, propose the account's existing label that fits it (sift-email's
-   rubric decides which, when there is one) and archiving out of the inbox.
-   Search is the retrieval mechanism, not folder navigation.
+   kept, propose the account's existing label that fits it and archiving out
+   of the inbox. Search is the retrieval mechanism, not folder navigation.
 4. **Action, > 2 minutes?** Capture the action somewhere durable: capture to
    Trello via the Step 7c flow as a card whose title is the action Step 6
    named, or keep it in Gmail the way the account already marks threads to
