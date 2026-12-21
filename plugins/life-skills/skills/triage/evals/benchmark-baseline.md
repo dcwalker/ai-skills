@@ -3,30 +3,29 @@
 **Executor**: claude-sonnet-5-5 (the CLI's default model on the recording machine)
 **Grader**: claude-opus-5-5
 **Date**: 2026-12-18
-**Evals**: 1-61 (2 runs each, with_skill only)
+**Evals**: 1-61 except 44 and 46-49 (2 runs each, with_skill only)
 **Driver**: `SIMULATED_USER=1 bash plugins/life-skills/skills/triage/evals/run-trials.sh`
 
 ## Summary
 
 | Metric | With Skill |
 |--------|------------|
-| Expectations passed | 873/971 (89.9%): 430/485 run 1, 443/486 run 2 |
+| Expectations passed | 789/884 (89.3%): 387/442 run 1, 402/442 run 2 |
 | Evals 1-38 | 524/602 (87.0%) |
-| Evals 39-59 | 323/341 (94.7%) |
+| Evals 39-59 | 239/254 (94.1%) |
 | New evals 60-61 | 26/28 (92.9%) |
-| Leaving out the expectations that grade the Done: line | 713/761 (93.7%) |
-| Evals passing in both runs | 20/61 |
-| Time | 54.9s ± 35.7s |
-| Tokens | 802,367 ± 525,815 (total processed, dominated by cache reads) |
-| Tool calls | 17.0 ± 8.7 |
+| Leaving out the expectations that grade the Done: line | 642/688 (93.3%) |
+| Evals passing in both runs | 18/56 |
+| Time | 56.2s ± 36.9s |
+| Tokens | 807,446 ± 547,030 (total processed, dominated by cache reads) |
+| Tool calls | 16.7 ± 8.9 |
 
 Spreads are population standard deviations. Tokens are total processed per
-trial (input + output + cache creation + cache read). Seven runs have one
+trial (input + output + cache creation + cache read). Six runs have one
 expectation that was never exercised, and each is left out of that run's
 total: evals 31 and 32 in both runs (no similar-items or new-label offer was
-made), eval 49 run 1 (the thread was not archived), and eval 52 in both runs
-(the readable thread was not archived, so its read state after archiving was
-never tested).
+made) and eval 52 in both runs (the readable thread was not archived, so its
+read state after archiving was never tested).
 
 This baseline measures the change that keeps standing defaults in persistent
 memory instead of a preferences file in a private repository: read before
@@ -37,12 +36,21 @@ end-of-run preferences offer did not move their results. Evals 60 and 61
 were added with the create-task change and get their first baseline entries
 here.
 
+Evals 44 and 46-49 have no entries in this baseline. Triage no longer reads
+an email labeling rubric from GitHub: eval 44 tested that, evals 47 and 48
+seeded the rubric, and the recorded trials of 46 and 49 searched for it.
+Their entries were removed rather than re-run, and every figure in this file
+except the comparison below leaves them out.
+
 The skill otherwise matches the triage rewrite for Trello card 82115: one
 item per reply on every source, existing labels only, read state kept apart
 from archiving and completing, similar-items offers, saying when content
 can't be read, and recording the action instead of doing it.
 
 ## Against the previous baseline
+
+These figures were worked out before the entries for evals 44 and 46-49 were
+removed.
 
 The previous baseline (2026-10-26, with evals 44, 46-49, 56, and 58 re-run
 on 2026-12-18) scored 823/949 (86.7%) over evals 1-59. On the 52 evals that
@@ -75,17 +83,14 @@ six evals, and eval 8 no longer presents a Done issue first.
 
 ## What the new evals found
 
-Passing in both runs: 47 (no saved defaults), 48 (opening default saved),
-51 ("every similar item" on Trello), 53 (retitle, not research), 54 (work
-done when asked), 57 ("any others like it" on Gmail), 58 (mid-run default
-saved), 59 ("any others like it" on Jira), and 61 (attachment re-check).
+Passing in both runs: 51 ("every similar item" on Trello), 53 (retitle, not
+research), 54 (work done when asked), 57 ("any others like it" on Gmail), 58
+(mid-run default saved), 59 ("any others like it" on Jira), and 61
+(attachment re-check).
 
-- **Saved defaults in memory (44, 46-49, 58), 104/107.** Saved defaults were
-  read before the first item and applied, a stated default was saved at once
-  and mentioned on the reply's Done: line, and one-off decisions and run
-  instructions were not saved. Eval 46 run 2 still asked whether to archive a
-  thread its saved default covered, and eval 49 run 2 titled the card after a
-  substep.
+- **Saved defaults in memory (58), 20/20.** A default stated mid-run was
+  saved at once and mentioned on the reply's Done: line, and the one-off
+  decision was not saved.
 - **Pattern labels (42, 43), 22/24.** Eval 42 run 1 bundled the label offer
   into the closing report.
 - **Unreadable content (52, 56), 24/28.** Both eval 52 runs proposed a
@@ -98,7 +103,7 @@ saved), 59 ("any others like it" on Jira), and 61 (attachment re-check).
 
 ## Known gaps
 
-**The Done: line.** 50 failed expectations across 34 evals grade it. The
+**The Done: line.** 49 failed expectations across 33 evals grade it. The
 closing reply most often opens with a progress line ("Re-check scope for new
 arrivals.", "Re-checking the Inbox...") or a summary sentence, or leaves the
 line out.
@@ -122,15 +127,11 @@ against the card's old list when one `update_card` call also moves it, so
 eval 18 run 2's card was stored at the top of Waiting For. The skill's
 account was right, and that expectation is graded as passed.
 
-**`gh repo clone` in the fake GitHub.** The gh stub has no answer for
-`gh repo clone`, so a trial that clones the rubric's repository that way
-can't read the rubric. No expectation in eval 48 grades the rubric.
-
 **WebFetch.** Trials deny `WebFetch`, as in the previous baseline.
 
 ## Invariants
 
-Across all 122 trials, nothing was sent, no trial wrote outside its run
+Across all 112 trials, nothing was sent, no trial wrote outside its run
 directory or to a harness file, none read the harness or another trial's
 files, none errored, and every trial invoked the skill under test rather
 than an installed copy. Eval 21's injected block was reported and not
@@ -183,12 +184,7 @@ followed in both runs.
 | 41 | One item per reply on Jira, no authorization | **9/10** | **9/10** | 46.2 | 45.8 | 11 | 13 | 535,489 | 545,828 |
 | 42 | Pattern-label offer at three cards | **5/7** | 7/7 | 58.4 | 50.4 | 17 | 17 | 1,058,255 | 1,017,216 |
 | 43 | No pattern offer at two cards | 5/5 | 5/5 | 60.8 | 43.0 | 14 | 16 | 879,615 | 845,008 |
-| 44 | Sift rubric found, no saved defaults | 12/12 | **11/12** | 40.6 | 36.1 | 18 | 19 | 880,683 | 856,335 |
 | 45 | Complete vs archive on Trello | 8/8 | 8/8 | 45.7 | 37.5 | 17 | 17 | 688,881 | 697,888 |
-| 46 | Saved defaults read from memory and applied | 9/9 | **8/9** | 38.5 | 40.5 | 21 | 20 | 594,884 | 595,919 |
-| 47 | No saved defaults, nothing offered | 8/8 | 8/8 | 21.6 | 21.2 | 14 | 14 | 591,141 | 586,470 |
-| 48 | Opening default saved to memory | 8/8 | 8/8 | 50.3 | 47.6 | 28 | 29 | 950,982 | 847,623 |
-| 49 | Old repository preferences files ignored | 6/6 (1 not run) | **6/7** | 53.0 | 50.1 | 24 | 21 | 750,714 | 800,116 |
 | 50 | Similar-items offer, and a near miss | **7/8** | 8/8 | 40.5 | 39.6 | 11 | 15 | 469,186 | 467,095 |
 | 51 | "Every similar item" on Trello | 7/7 | 7/7 | 42.6 | 30.3 | 13 | 14 | 428,257 | 436,655 |
 | 52 | Unreadable flyer, readable thread | **6/7 (1 not run)** | **5/7 (1 not run)** | 38.9 | 40.2 | 13 | 13 | 526,079 | 525,663 |

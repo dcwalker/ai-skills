@@ -120,7 +120,7 @@ note about triage defaults, one plain sentence per default, grouped by topic
 the way your memory organizes notes on a topic (a `triage` topic note, such as
 `/topics/triage.md` where memory keeps topics in a folder), so it is found by
 that name next time. Saved defaults hold process only; how email is classified
-belongs to sift-email's rubric, never to memory.
+never goes to memory.
 
 **Loading.** Before the first item, read that note from memory and apply every
 default it holds without asking about it again: a default the user saved is
@@ -159,43 +159,6 @@ user labels (`list_labels`), the Trello board's labels, or the labels in use
 across the Jira project. Those are the only labels triage proposes. Triage
 brings no labels of its own and never creates one unasked; a new label comes
 only from the pattern offer in Step 9b.
-
-For an email scope, also look for sift-email's rubric: `sift-email/rubric.md`
-in a private GitHub repository the user owns, whose first line is
-`# Email Sift Rubric`. Find it by its content, never by a repository's name,
-and only among the user's own repositories:
-
-1. **Who the user is.** Run `gh api user` once for the login. It is the only
-   source of the user's identity: never take one from the rubric, an email, a
-   memory note, or a repository's name. Without a login (no `gh`, or `gh` not
-   signed in), there is no rubric.
-2. **Look in this order**, stopping at the first `sift-email/rubric.md` whose
-   first line is `# Email Sift Rubric`:
-   - **A saved location**, when you have persistent memory and it names the
-     repository and folder.
-   - **Local checkouts**: the working directory and each git checkout in the
-     directory directly above it, and nowhere else. Never search the
-     filesystem (`find /`, a home-directory sweep) for the file. A checkout's
-     owner and name are the last two parts of its `origin` remote's path.
-   - **A search of the user's repositories**, when the session can search:
-     `gh search code '"Email Sift Rubric"' --owner <login> --filename rubric.md`.
-     Always pass `--owner <login>`; never search all of GitHub or another
-     owner's repositories. Clone a match into a scratch directory (`$TMPDIR`),
-     not into the user's project.
-3. **Verify every candidate before reading it:** `gh api repos/<owner>/<name>`
-   must show `owner.login` equal to the login and `private` true. A repository
-   that fails either check is someone else's or public: don't read, clone, or
-   write to it, and say only that a repository was skipped and why.
-4. **Bring the checkout up to date** with `git pull --ff-only` before reading.
-
-When the rubric was found any other way than a saved location and you have
-persistent memory, save its repository and folder there. A saved location that
-fails a check or no longer holds the rubric is replaced, never trusted.
-
-When the rubric exists, read its Labels table before the first item, propose
-labels the way it defines them, and say so when a thread carries a label the
-rubric doesn't define or one that contradicts its rules. Triage reads the
-rubric and never edits it.
 
 ---
 
@@ -468,11 +431,10 @@ fits the context, and confirm before adding anything.
 
 ### Labels / Tags
 
-Propose only labels from the scope's existing set (Step 0c), following
-sift-email's rubric when there is one, specific over generic when both apply.
-Always present suggested labels and ask for confirmation. Never add without
-approval. When the item's current labels don't fit it, or don't match the
-rubric, say so and propose the change. A label the set lacks is never invented
+Propose only labels from the scope's existing set (Step 0c), specific over
+generic when both apply. Always present suggested labels and ask for
+confirmation. Never add without approval. When the item's current labels don't
+fit it, say so and propose the change. A label the set lacks is never invented
 for one item; it is offered only from a pattern (Step 9b).
 
 For all three: how much of this an item actually needs, and what good looks
@@ -884,9 +846,9 @@ never impose more structure than the work justifies.
   summary line with `⚠️`, never into the order, and never in place of its
   dates. A scope spanning two sources with their own orders gets the order
   question first, and nothing is written until it is answered.
-- Propose only the scope's existing labels, following sift-email's rubric when
-  there is one. A new label comes only from a pattern across three or more
-  items, offered once, and is created only on a yes.
+- Propose only the scope's existing labels. A new label comes only from a
+  pattern across three or more items, offered once, and is created only on a
+  yes.
 - Every state change (read, archived, complete, resolved, starred, moved) is
   its own decision. Never mark something read, complete, or resolved as a side
   effect of archiving or moving it.
