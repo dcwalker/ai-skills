@@ -37,7 +37,7 @@ it. It is a note to a person, so it should read like one:
   Keep the small words ("the", "a", "with") that make a line read as a
   sentence; cut filler words instead.
 
-| Stiff | Natural |
+| Don't write | Write |
 |---|---|
 | Perform follow-up regarding quote status | Check in with Sam about the quote |
 | Your action is to check in about the repair on Oct 12. | The landlord's fixing it; check in with them on Oct 12. |
@@ -181,7 +181,7 @@ otherwise have to look up, or what to do once the action is done. A first
 line that says the title again in other words, or splits it into two
 sentences, is cut.
 
-| Title | Stiff first line | Natural first line |
+| Title | Don't write this first line | Write this instead |
 |---|---|---|
 | Ask the coach about the tournament trip | Outcome: Know whether the team is going to the tournament again, and book a hotel early if so. | If the team's going, book a hotel early; the finals are April 23-25. |
 | Ask the coach about the tournament trip | Find out from the coach if we're going to the tournament again. | The finals are April 23-25; the venue isn't set yet. |
@@ -446,10 +446,10 @@ phone number, a date to confirm) and ask at most one question. When the
 missing piece is a hard deadline or a check-in date, that is the question.
 
 Write it in the user's language and voice, as "How it should sound"
-describes. Use full names for people when
-you can resolve them, and leave a name as given when you can't rather than
-guess. For several tasks from one request, present them together, one per
-block, item, or section in whatever format was chosen.
+describes. Use full names for people when you can resolve them, and leave
+a name as given when you can't rather than guess. For several tasks from
+one request, present them together, one per block, item, or section in
+whatever format was chosen.
 
 ## Step 6: Offer to file it
 

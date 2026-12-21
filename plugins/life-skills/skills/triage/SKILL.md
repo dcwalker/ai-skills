@@ -352,7 +352,8 @@ Use create-task's rules to write a field, or to judge whether one fails them,
 never as a list of things every item should have. An item whose title says
 what to do is complete, even with an empty description: don't retitle it to
 add detail, append a line about what done looks like, or question a due
-date it already states. A missing phone number, link, name, or address is not a gap either.
+date it already states. A missing phone number, link, name, or address is
+not a gap either.
 Create-task's resources make a new task quicker to finish; they are not a
 test an existing item fails. Mention one only when the item can't be done
 without it, or when you found it yourself and propose adding it. Otherwise
