@@ -65,7 +65,7 @@
     ],
     "runs_per_configuration": 2,
     "executor": "real `claude -p --strict-mcp-config --output-format stream-json` subprocess, one per trial, via evals/lib/run-mcp-trials.sh with SIMULATED_USER=1",
-    "notes": "SKILL.md as of the change that keeps triage defaults in persistent memory instead of a preferences file in a repository. All 61 evals re-run 2026-12-18 with SIMULATED_USER=1, two runs each; evals 60 and 61 have their first baseline entries. Expectations a trial never exercised carry exercised: false and are left out of passed and total. Evals 44 and 46-49 have no entries here: triage no longer reads an email labeling rubric from GitHub, which eval 44 tested, evals 47 and 48 seeded, and the recorded trials of 46 and 49 searched for. Their entries were removed rather than re-run."
+    "notes": "SKILL.md as of the change that keeps triage defaults in persistent memory instead of a preferences file in a repository. Evals 1-61 were run 2026-12-18 with SIMULATED_USER=1, two runs each; evals 60 and 61 have their first baseline entries. Expectations a trial never exercised carry exercised: false and are left out of passed and total. The entries for evals 44 and 46-49 were later removed without a re-run, and the summary was recomputed from the other 112 trials: triage no longer reads an email labeling rubric from GitHub, which eval 44 tested, evals 47 and 48 seeded, and the recorded trials of 46 and 49 searched for."
   },
   "runs": [
     {
