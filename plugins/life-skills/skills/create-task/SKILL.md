@@ -19,6 +19,35 @@ what to do next. Every rule below serves that moment: the title has to land
 in a split second, and the notes have to make the work quick once the user
 picks it up.
 
+## How it should sound
+
+Write every title, note, and line about a task the way the user would jot it
+down or say it to a friend, not the way a form or a ticket system would put
+it. It is a note to a person, so it should read like one:
+
+- **Plain verbs, not nouns made from them.** "Renew the registration", not
+  "Registration renewal"; "once the clinic confirms", not "upon receipt of
+  confirmation from the clinic".
+- **Everyday words.** "About", not "regarding"; "before", not "prior to";
+  "get", not "obtain"; "use", not "utilize".
+- **Talk to the user, not about them.** When a sentence needs a subject, it
+  is "you", never "the user". Name the thing to do ("check in with the
+  landlord on Oct 12"), not "your action is to" or "the next action is".
+- **Short, natural sentences.** Contractions are fine in notes and replies.
+  Keep the small words ("the", "a", "with") that make a line read as a
+  sentence; cut filler words instead.
+
+| Don't write | Write |
+|---|---|
+| Perform follow-up regarding quote status | Check in with Sam about the quote |
+| Your action is to check in about the repair on Oct 12. | The landlord's fixing it; check in with them on Oct 12. |
+| Upon receipt of confirmation from the clinic, add it to the calendar. | Once the clinic confirms, put it on the calendar. |
+| Obtain documentation prior to the meeting | Get the paperwork before the meeting |
+
+This changes how a task is worded, never what it says. The verb-first title,
+the check-in written as the user's own action, and every rule below still
+apply.
+
 ## Step 1: Make sure it is an action
 
 Name the next action as something the user does. Requests often arrive as
@@ -99,8 +128,9 @@ The title is the whole task for most readers most of the time. It:
   registration"), not a question ("Dentist?"), and not a vague verb that
   hides the real one ("Deal with taxes", "Follow up", "Handle insurance").
 - **Is short enough to read in a glance.** Aim for about eight words or
-  fewer, and well under the width of a phone screen. Cut articles and
-  filler before cutting meaning. Details belong in the notes.
+  fewer, and well under the width of a phone screen. Move details to the
+  notes before squeezing the title into shorthand: it should still read as
+  a phrase someone would say.
 - **Is specific enough to act on without opening the notes.** Name the
   object and, when it matters, the person or place: "Renew the car
   registration online", "Pick up the dry cleaning on Main St".
@@ -123,9 +153,43 @@ Calibrate to the setting:
 
 ### Outcome
 
-Say what done looks like when the title alone doesn't: "Done when the new
-plates are on the car", "Done when Sam has confirmed the Thursday time". One
-sentence is usually enough for a personal task. A professional task gets a
+Two different things can need saying, and they get different treatment:
+
+- **The goal, when the action is a step toward something bigger.** Many
+  actions don't explain themselves: "Schedule a meeting with Jordan Lee to
+  learn about the billing project" doesn't say that the point is to find out
+  whether a role on it fits your skills. When the bigger goal isn't clear
+  from the action, the notes must say it, because that is what tells the
+  user later whether the meeting went well and what to do next. Take the
+  goal only from what the user said or what the source says. When nothing
+  says it, leave it out: don't guess one, and don't ask for one unless the
+  user wants it.
+- **The finish line, when it isn't obvious.** Most personal tasks need none:
+  "Renew the car registration online" is finished when it's renewed. Add
+  one only for a confirmation to wait for or a follow-on step.
+
+Write either one as a plain sentence in the notes, wherever it fits: "The
+point is to find out whether a role on it fits your skills." Never put an
+"Outcome:" or "Goal:" label in front, and don't start it with "Done when",
+"Done once", or any other phrase you'd reuse from task to task. Say what
+happens or what you want to learn, not a state to reach: skip "Know
+whether", "Have confirmed", "Determine if", and "Ensure that".
+
+**The notes never repeat the title.** Their first line is whatever the
+title leaves out that matters most: the date, the reason, the detail you'd
+otherwise have to look up, or what to do once the action is done. A first
+line that says the title again in other words, or splits it into two
+sentences, is cut.
+
+| Title | Don't write this first line | Write this instead |
+|---|---|---|
+| Ask the coach about the tournament trip | Outcome: Know whether the team is going to the tournament again, and book a hotel early if so. | If the team's going, book a hotel early; the finals are April 23-25. |
+| Ask the coach about the tournament trip | Find out from the coach if we're going to the tournament again. | The finals are April 23-25; the venue isn't set yet. |
+| Renew the car registration online | Done once the confirmation email arrives. | The fee is $86, card on file. Keep the confirmation email. |
+| Check in with Sam about the Q3 quote | Done when Sam has sent the quote. | Sam said Thursday. If it's over $5,000, loop in finance. |
+| Schedule a meeting with Jordan Lee about the billing project | Goal: Determine if a role on this project would match my skillset. | The point is to find out whether a role on the project fits your skills. |
+
+One sentence is usually enough for a personal task. A professional task gets a
 short paragraph: what, why it matters, and what a finished state looks like,
 written as prose. A large initiative or epic gets full context: who has a
 stake in it, how success is measured, and the known constraints, and that is
@@ -342,7 +406,7 @@ Choose the format in this order:
 
 ```
 Title:     Renew the car registration online
-Notes:     Done when the confirmation email arrives. Fee is $86, card on file.
+Notes:     Fee is $86, card on file. Keep the confirmation email.
            Portal: https://dmv.example.gov/renew  (from the DMV notice, Oct 30)
 Contexts:  @computer
 Due:       Nov 14 (the expiry on the notice)
@@ -356,8 +420,8 @@ The same task as an email to oneself:
 Subject: Renew the car registration online
 
 Due Nov 14, the expiry on the DMV notice (Oct 30). Do it at a computer:
-https://dmv.example.gov/renew. The fee is $86, card on file. Done when the
-confirmation email arrives.
+https://dmv.example.gov/renew. The fee is $86, card on file; keep the
+confirmation email.
 
 Notice: message:%3C18c2f.notice@example.com%3E
 ```
@@ -381,10 +445,11 @@ Then, in one short message, note anything you could not find (a missing
 phone number, a date to confirm) and ask at most one question. When the
 missing piece is a hard deadline or a check-in date, that is the question.
 
-Write it in the user's language and voice. Use full names for people when
-you can resolve them, and leave a name as given when you can't rather than
-guess. For several tasks from one request, present them together, one per
-block, item, or section in whatever format was chosen.
+Write it in the user's language and voice, as "How it should sound"
+describes. Use full names for people when you can resolve them, and leave
+a name as given when you can't rather than guess. For several tasks from
+one request, present them together, one per block, item, or section in
+whatever format was chosen.
 
 ## Step 6: Offer to file it
 

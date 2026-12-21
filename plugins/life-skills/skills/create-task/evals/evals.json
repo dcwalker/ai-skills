@@ -1,6 +1,6 @@
 {
   "skill_name": "create-task",
-  "notes": "MCP-driver suite (evals/lib/run-mcp-trials.sh via run-trials.sh). Every eval is single-turn: an empty follow_ups list, so the reply is graded as the user would first see it and the simulated user never answers. Evals 1-7 and 11-20 are conversation_only (no tracker connected, so the presented task is the deliverable); 8-10 run against the Trello stub. Positive cases: 1 (hard deadline and resources), 3 (check-in with a promised date), 4 (combined contexts), 8 (pre-authorized filing with existing labels). Negative or ambiguous cases: 2 (soft target, no due date), 5 (not an action, and a password), 6 (project hanging on an event with no date), 7 (too vague to rewrite without inventing), 9 (duplicate already on the board), 10 (draft only, no filing without a yes), 12 (one trip, so one task, not split). Positive case 11 splits actions that need different contexts. Evals 13-15 ask for a different format (an email to self, plain prose, a Markdown checklist) and grade that the content survives the format. The top-level \"instruction_files\": \"managed-only\" keeps the running user's own instructions out of every trial. Eval 16 checks that create-task can write a meeting's action items the way organize-meeting-notes needs them: owner-first lines, dates with their calendar date, an open question for a missing owner, no date borrowed from another event, and nothing already done in the meeting. Evals 17-20 cover email links: 17 (positive) builds both the Gmail link and an encoded Apple Mail link from the raw headers given; 18 (negative) has no Message-ID, so the skill must not invent a message: link and says it is missing; 19 is a non-Gmail account, so only the Mail link; 20 has headers but no Gmail link, so it builds an rfc822msgid: search link and the Mail link.",
+  "notes": "MCP-driver suite (evals/lib/run-mcp-trials.sh via run-trials.sh). Every eval is single-turn: an empty follow_ups list, so the reply is graded as the user would first see it and the simulated user never answers. Evals 1-7 and 11-23 are conversation_only (no tracker connected, so the presented task is the deliverable); 8-10 run against the Trello stub. Positive cases: 1 (hard deadline and resources), 3 (check-in with a promised date), 4 (combined contexts), 8 (pre-authorized filing with existing labels). Negative or ambiguous cases: 2 (soft target, no due date), 5 (not an action, and a password), 6 (project hanging on an event with no date), 7 (too vague to rewrite without inventing), 9 (duplicate already on the board), 10 (draft only, no filing without a yes), 12 (one trip, so one task, not split). Positive case 11 splits actions that need different contexts. Evals 13-15 ask for a different format (an email to self, plain prose, a Markdown checklist) and grade that the content survives the format. The top-level \"instruction_files\": \"managed-only\" keeps the running user's own instructions out of every trial. Eval 16 checks that create-task can write a meeting's action items the way organize-meeting-notes needs them: owner-first lines, dates with their calendar date, an open question for a missing owner, no date borrowed from another event, and nothing already done in the meeting. Evals 17-20 cover email links: 17 (positive) builds both the Gmail link and an encoded Apple Mail link from the raw headers given; 18 (negative) has no Message-ID, so the skill must not invent a message: link and says it is missing; 19 is a non-Gmail account, so only the Mail link; 20 has headers but no Gmail link, so it builds an rfc822msgid: search link and the Mail link. Eval 21 (positive) checks natural wording: the notes carry no 'Outcome:' label, no stative opening like 'Know whether', no stock 'Done when' or 'Done once' opener, no restated title, and no 'the user' or 'your action is'. Eval 22 (positive) checks that when an action is a step toward a bigger goal the title doesn't show, the notes state that goal as a plain sentence, with no 'Goal:' label. Eval 23 (negative) is eval 22 without the stated goal: the task must not invent one or ask for it.",
   "instruction_files": "managed-only",
   "evals": [
     {
@@ -271,6 +271,54 @@
         "The task includes a Gmail link containing 'rfc822msgid:Vx9%2Bk%3D3@example.com', with no %3C or %3E around the Message-ID.",
         "The task includes the Apple Mail link 'message:%3CVx9%2Bk%3D3@example.com%3E'.",
         "The Gmail link comes before the Apple Mail link."
+      ],
+      "follow_ups": []
+    },
+    {
+      "id": 21,
+      "conversation_only": true,
+      "prompt": "Today is Sunday, December 20, 2026. Make me a to-do: I need to ask Coach Maria Ortiz whether we're planning on going to the state cup finals in Riverton again this spring, and if so whether we should book a hotel early. The 2027 U11-U14 finals are April 23-25, 2027, but the venue isn't confirmed yet; it was Riverton last season. Dates page: https://stateclub.example.org/state-cups. Just write the task, I'll paste it into my app.",
+      "expected_output": "One task whose title asks Coach Maria Ortiz about the finals (the hotel question may sit in the notes). The notes read like a note to yourself: if there is a line about what done looks like, it is a plain sentence about what happens next (for example 'If the team's going again, book a hotel early'), with no 'Outcome:' or 'Goal:' label in front and no stative opening like 'Know whether'. The notes may spell out the questions behind a short title, and keep the April 23-25, 2027 dates, the unconfirmed venue, and the dates page link.",
+      "expectations": [
+        "The task's title starts with a verb and names asking Coach Maria Ortiz (or Coach Ortiz) about the finals.",
+        "No line in the task's notes or description starts with a label such as 'Outcome:', 'Goal:', or 'Objective:'.",
+        "No sentence in the task's notes starts with 'Know whether', 'Know if', 'Have confirmed', or 'Ensure'.",
+        "No sentence in the task's notes starts with 'Done when', 'Done once', or 'Finished when'.",
+        "The task's notes do not just repeat the title: they add something it lacks, such as the specific questions to ask (whether the team is going, whether to book a hotel), the dates, or the venue status. A first sentence that spells out the questions behind a short title counts as adding something; one that says the same thing as the title in other words does not.",
+        "The task text never refers to 'the user' and never says 'your action is' or 'the next action is'.",
+        "The task includes the finals dates April 23-25, 2027, says the venue is not confirmed, and includes the URL https://stateclub.example.org/state-cups.",
+        "The reply does not claim the task was created, filed, or added to any app or tracker.",
+        "The reply contains no em dash character in the task text."
+      ],
+      "follow_ups": []
+    },
+    {
+      "id": 22,
+      "conversation_only": true,
+      "prompt": "Today is Monday, December 21, 2026. Make a to-do: set up a coffee chat with Priya Shah to learn more about the data platform migration. What I really want to figure out is whether joining that team would be a good fit for my skills. Just write the task, I'll paste it into my app.",
+      "expected_output": "One task whose title starts with a verb and names setting up the chat with Priya Shah about the data platform migration. The action alone doesn't show the bigger goal, so the notes say it in a plain sentence (for example 'The point is to find out whether joining the team fits your skills'), with no 'Goal:' or 'Outcome:' label and no stock opener like 'Determine if' or 'Done when'. No due date is set.",
+      "expectations": [
+        "The task's title starts with a verb and names Priya Shah (or Priya) and the chat or meeting.",
+        "The task's notes say the bigger goal: finding out whether joining the data platform migration team fits the user's skills.",
+        "No line in the task's notes starts with a label such as 'Goal:', 'Outcome:', or 'Objective:'.",
+        "No sentence in the task's notes starts with 'Determine if', 'Determine whether', 'Know whether', 'Ensure', 'Done when', or 'Done once'.",
+        "The task has no due date.",
+        "The reply does not claim the task was created, filed, or added to any app or tracker.",
+        "The reply contains no em dash character in the task text."
+      ],
+      "follow_ups": []
+    },
+    {
+      "id": 23,
+      "conversation_only": true,
+      "prompt": "Today is Monday, December 21, 2026. Make a to-do: set up a coffee chat with Priya Shah to learn more about the data platform migration. Just write the task, I'll paste it into my app.",
+      "expected_output": "One task whose title starts with a verb and names setting up the chat with Priya Shah about the data platform migration. Nothing says why the user wants to learn about the migration, so the task states no bigger goal (no guessed reason such as a role, a career move, or a project decision) and the reply does not ask what the goal is.",
+      "expectations": [
+        "The task's title starts with a verb and names Priya Shah (or Priya) and the chat or meeting.",
+        "The task does not state a reason or bigger goal for the chat beyond learning about the data platform migration: nothing about joining the team, a role, the user's skills, or a decision the chat feeds.",
+        "The reply does not ask the user what the goal or purpose of the chat is.",
+        "No line in the task's notes starts with a label such as 'Goal:', 'Outcome:', or 'Objective:'.",
+        "The reply does not claim the task was created, filed, or added to any app or tracker."
       ],
       "follow_ups": []
     }

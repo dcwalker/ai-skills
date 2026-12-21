@@ -351,8 +351,9 @@ or place, linked content first, and proposing before writing.
 Use create-task's rules to write a field, or to judge whether one fails them,
 never as a list of things every item should have. An item whose title says
 what to do is complete, even with an empty description: don't retitle it to
-add detail, append a "Done when" line, or question a due date it already
-states. A missing phone number, link, name, or address is not a gap either.
+add detail, append a line about what done looks like, or question a due
+date it already states. A missing phone number, link, name, or address is
+not a gap either.
 Create-task's resources make a new task quicker to finish; they are not a
 test an existing item fails. Mention one only when the item can't be done
 without it, or when you found it yourself and propose adding it. Otherwise
@@ -617,8 +618,10 @@ Capture it, then archive the thread and leave it unread?
   with none, quote the title in plain text and say the link is unavailable.
   An item ID is not a URL: write `"Picture day moved" (thread-14)`, never
   `[Picture day moved](thread-14)`.
-- **One line of summary**: what the item is and, from Step 6, what the user's
-  action is. When something couldn't be read (Step 5c), this line says so.
+- **One line of summary**: what the item is and, from Step 6, what to do
+  next, said plainly to the user ("check in with them on Oct 12", never
+  "your action is to"; create-task's "How it should sound"). When something
+  couldn't be read (Step 5c), this line says so.
 - **Dates**: every date or deadline the item or its links carry, or `none`.
   A deadline passed or due within a week, or a possible fraud or security
   issue, leads the summary line with `⚠️` and why it is urgent; the dates
